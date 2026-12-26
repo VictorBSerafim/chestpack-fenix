@@ -1,5 +1,7 @@
 package fenix.chestpack;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -16,7 +18,7 @@ public final class ChestpackPlugin extends JavaPlugin {
     private ChestpackItems items;
     private Burden burden;
     private NamespacedKey recipeKey;
-    private TexturePack texturePack;
+    private final List<TexturePack> texturePacks = new ArrayList<>();
 
     @Override
     public void onEnable() {
@@ -27,13 +29,10 @@ public final class ChestpackPlugin extends JavaPlugin {
         getLogger().info("vane-regions: " + (regions == RegionAccess.UNRESTRICTED ? "not found" : "connected"));
 
         saveDefaultConfig();
-        ConfigurationSection packConfig = getConfig().getConfigurationSection("resource-pack");
-        if (packConfig != null && packConfig.getBoolean("enabled")) {
-            try {
-                texturePack = TexturePack.from(packConfig);
-            } catch (IllegalArgumentException e) {
-                getLogger().severe("resource-pack disabled, check config.yml: " + e.getMessage());
-            }
+        addTexturePack(getConfig().getConfigurationSection("resource-pack"));
+        ConfigurationSection extraPacks = getConfig().getConfigurationSection("extra-resource-packs");
+        if (extraPacks != null) {
+            extraPacks.getKeys(false).forEach(name -> addTexturePack(extraPacks.getConfigurationSection(name)));
         }
 
         recipeKey = new NamespacedKey(this, "chestpack");
@@ -56,10 +55,19 @@ public final class ChestpackPlugin extends JavaPlugin {
         Bukkit.removeRecipe(recipeKey);
     }
 
+    private void addTexturePack(ConfigurationSection config) {
+        if (config == null || !config.getBoolean("enabled")) {
+            return;
+        }
+        try {
+            texturePacks.add(TexturePack.from(config));
+        } catch (IllegalArgumentException e) {
+            getLogger().severe(config.getCurrentPath() + " ignored, check config.yml: " + e.getMessage());
+        }
+    }
+
     void welcome(Player player) {
         player.discoverRecipe(recipeKey);
-        if (texturePack != null) {
-            texturePack.offer(player);
-        }
+        texturePacks.forEach(pack -> pack.offer(player));
     }
 }

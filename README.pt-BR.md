@@ -33,7 +33,7 @@ Fora de terreno protegido, qualquer um pode levar um baú colocado por outro jog
 ## Instalação
 
 1. Faça um backup do mundo.
-2. Coloque o [`chestpack-fenix-1.0.0.jar`](dist/chestpack-fenix-1.0.0.jar) na pasta `plugins` do servidor.
+2. Coloque o [`chestpack-fenix-1.1.0.jar`](dist/chestpack-fenix-1.1.0.jar) na pasta `plugins` do servidor.
 3. Reinicie o servidor.
 
 Não use junto com o data pack original. O vane e o Lootin são opcionais.
@@ -41,6 +41,8 @@ Não use junto com o data pack original. O vane e o Lootin são opcionais.
 ## Texturas
 
 Ao entrar, cada jogador recebe a oferta do pacote de texturas original, vindo da página do autor no Modrinth. Quem recusar ainda joga, mas vê a mochila sem textura. O link e a opção `required` ficam em `plugins/ChestpackFenix/config.yml`.
+
+Para oferecer também outros pacotes, como os que os data packs precisam, adicione-os em `extra-resource-packs`, no mesmo arquivo.
 
 Os textos dentro do jogo estão em português do Brasil.
 

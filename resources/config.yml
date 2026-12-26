@@ -7,3 +7,12 @@ resource-pack:
   prompt: "Texturas da mochila de baú deste servidor."
   # true: quem recusar é desconectado. false: quem recusar joga, mas vê a mochila sem textura.
   required: false
+
+# Outros pacotes que o servidor deve oferecer junto, por exemplo os de data packs. O nome de cada um é livre.
+extra-resource-packs: {}
+#  exemplo:
+#    enabled: true
+#    url: "https://exemplo.com/pacote.zip"
+#    sha1: "40 dígitos hexadecimais"
+#    prompt: "Texturas do exemplo."
+#    required: false
