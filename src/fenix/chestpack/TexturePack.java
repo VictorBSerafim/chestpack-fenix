@@ -1,0 +1,27 @@
+package fenix.chestpack;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HexFormat;
+import java.util.UUID;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+
+/** Offered on top of other server packs: a pack with its own id does not replace the one vane sends. */
+record TexturePack(UUID id, String url, byte[] sha1, String prompt, boolean required) {
+    private static final int SHA1_BYTES = 20;
+
+    static TexturePack from(ConfigurationSection config) {
+        String sha1 = config.getString("sha1", "");
+        byte[] hash = HexFormat.of().parseHex(sha1);
+        if (hash.length != SHA1_BYTES) {
+            throw new IllegalArgumentException("sha1 must have 40 hexadecimal digits");
+        }
+        UUID id = UUID.nameUUIDFromBytes(("chestpack-fenix:" + sha1).getBytes(StandardCharsets.UTF_8));
+        return new TexturePack(id, config.getString("url", ""), hash,
+            config.getString("prompt", ""), config.getBoolean("required"));
+    }
+
+    void offer(Player player) {
+        player.addResourcePack(id, url, sha1, prompt, required);
+    }
+}

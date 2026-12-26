@@ -1,0 +1,9 @@
+# Texturas da mochila, oferecidas a cada jogador ao entrar no servidor.
+resource-pack:
+  enabled: true
+  # Link direto do arquivo. Se trocar o arquivo, troque também o sha1.
+  url: "https://cdn.modrinth.com/data/7eHfwFEy/versions/Lfl1nOXA/RedSyven%27s%20Chestpack%20Backpack%20Resourcepack.zip"
+  sha1: "62aaef2cdc704947e5f09c87173def048f1dac4e"
+  prompt: "Texturas da mochila de baú deste servidor."
+  # true: quem recusar é desconectado. false: quem recusar joga, mas vê a mochila sem textura.
+  required: false
