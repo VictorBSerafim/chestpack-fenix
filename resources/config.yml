@@ -11,8 +11,8 @@ resource-pack:
 # Texturas dos baús de ferro, ouro e diamante. Sem elas, os baús maiores parecem baús normais.
 larger-chests-resource-pack:
   enabled: true
-  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.0.0.zip"
-  sha1: "a446e4e71c77b2e36970736d3c5631fc6efefbca"
+  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.0.1.zip"
+  sha1: "85abddc3444c183dce11520402e5a3c842a6cdc7"
   prompt: "Texturas dos baús maiores deste servidor."
   required: false
 

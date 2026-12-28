@@ -47,7 +47,7 @@ Outside protected land, anyone can take a container placed by another player.
 ## Installation
 
 1. Back up your world.
-2. Put [`chestpack-fenix-1.2.0.jar`](dist/chestpack-fenix-1.2.0.jar) in the server's `plugins` folder.
+2. Put [`chestpack-fenix-1.2.1.jar`](dist/chestpack-fenix-1.2.1.jar) in the server's `plugins` folder.
 3. Restart the server.
 
 Don't use it together with the original data pack. vane and Lootin are optional.
@@ -58,7 +58,7 @@ Don't use it together with the original data pack. vane and Lootin are optional.
 
 Players are offered the original resource pack when they join, from the author's Modrinth page. Whoever refuses can still play, but sees the backpack without its texture. The link and the `required` option are in `plugins/ChestpackFenix/config.yml`.
 
-The larger chests have a second pack, [`chestpack-fenix-textures-1.0.0.zip`](dist/chestpack-fenix-textures-1.0.0.zip), also offered on join. Whoever refuses it sees normal chests. The option is `larger-chests-resource-pack`.
+The larger chests have a second pack, [`chestpack-fenix-textures-1.0.1.zip`](dist/chestpack-fenix-textures-1.0.1.zip), also offered on join. Whoever refuses it sees normal chests. The option is `larger-chests-resource-pack`.
 
 To offer other packs too, such as the ones data packs need, add them under `extra-resource-packs` in the same file.
 

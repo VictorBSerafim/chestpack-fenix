@@ -3,54 +3,12 @@
     "type": "minecraft:select",
     "property": "minecraft:custom_model_data",
     "cases": [
-      {
-        "when": "iron_body",
-        "model": {
-          "type": "minecraft:special",
-          "base": "minecraft:item/chest",
-          "model": { "type": "minecraft:chest", "texture": "chestpackfenix:iron_body" }
-        }
-      },
-      {
-        "when": "iron_lid",
-        "model": {
-          "type": "minecraft:special",
-          "base": "minecraft:item/chest",
-          "model": { "type": "minecraft:chest", "texture": "chestpackfenix:iron_lid" }
-        }
-      },
-      {
-        "when": "gold_body",
-        "model": {
-          "type": "minecraft:special",
-          "base": "minecraft:item/chest",
-          "model": { "type": "minecraft:chest", "texture": "chestpackfenix:gold_body" }
-        }
-      },
-      {
-        "when": "gold_lid",
-        "model": {
-          "type": "minecraft:special",
-          "base": "minecraft:item/chest",
-          "model": { "type": "minecraft:chest", "texture": "chestpackfenix:gold_lid" }
-        }
-      },
-      {
-        "when": "diamond_body",
-        "model": {
-          "type": "minecraft:special",
-          "base": "minecraft:item/chest",
-          "model": { "type": "minecraft:chest", "texture": "chestpackfenix:diamond_body" }
-        }
-      },
-      {
-        "when": "diamond_lid",
-        "model": {
-          "type": "minecraft:special",
-          "base": "minecraft:item/chest",
-          "model": { "type": "minecraft:chest", "texture": "chestpackfenix:diamond_lid" }
-        }
-      }
+      { "when": "iron_body", "model": { "type": "minecraft:model", "model": "chestpackfenix:block/iron_chest_body" } },
+      { "when": "iron_lid", "model": { "type": "minecraft:model", "model": "chestpackfenix:block/iron_chest_lid" } },
+      { "when": "gold_body", "model": { "type": "minecraft:model", "model": "chestpackfenix:block/gold_chest_body" } },
+      { "when": "gold_lid", "model": { "type": "minecraft:model", "model": "chestpackfenix:block/gold_chest_lid" } },
+      { "when": "diamond_body", "model": { "type": "minecraft:model", "model": "chestpackfenix:block/diamond_chest_body" } },
+      { "when": "diamond_lid", "model": { "type": "minecraft:model", "model": "chestpackfenix:block/diamond_chest_lid" } }
     ],
     "fallback": { "type": "minecraft:model", "model": "minecraft:item/air" }
   }

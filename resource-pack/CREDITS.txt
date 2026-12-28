@@ -4,7 +4,7 @@ Distributed under the GNU General Public License v3.0, see LICENSE.txt.
 Chest textures: Iron Chests, by progwml6, cpw and contributors (GPL-3.0)
   https://github.com/progwml6/ironchest
   textures/entity/chest/{iron,gold,diamond}.png are unchanged copies of textures/model/*_chest.png.
-  The _body and _lid files next to them are the same images split in two.
+  textures/block/{iron,gold,diamond}_chest.png are the same images, used by the chest models.
   textures/block/*_chest_*.png and the chest in textures/item/* are cut from them. Changed on 2026-12-28.
 
 Backpack model, straps and icon: Chestpack Backpacks, by RedSyven (MIT, see LICENSE-chestpack-original.txt)
