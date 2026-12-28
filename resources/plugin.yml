@@ -1,6 +1,6 @@
 name: ChestpackFenix
-version: 1.1.0
+version: 1.2.0
 main: fenix.chestpack.ChestpackPlugin
 api-version: "1.21.4"
 softdepend: [vane-regions, Lootin]
-description: Carry chests and barrels on your back. Based on the Chestpack data pack by RedSyven (MIT).
+description: Carry chests and barrels on your back, and craft larger chests. Based on the Chestpack data pack by RedSyven (MIT).

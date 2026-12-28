@@ -15,6 +15,20 @@ Um plugin para Paper 1.21.4 que permite carregar nas costas um baú ou barril co
 - Carregar duas ou mais mochilas cheias deixa o jogador lento.
 - De um baú duplo, só a metade em que você bateu é levada.
 
+## Baús maiores
+
+| Baú | Espaços | Material |
+|---|---|---|
+| Ferro | 36 | 8 lingotes de ferro |
+| Ouro | 45 | 8 lingotes de ouro |
+| Diamante | 54, como um baú duplo | 8 diamantes |
+
+- **Na bancada:** cerque o baú anterior com 8 unidades do material. O de ferro começa com um baú normal.
+- **Com o baú já no chão:** agache e use 8 unidades do material nele. Os itens continuam dentro.
+- **Na mochila:** funcionam como o baú normal, com todos os itens.
+- **Funis, carrinhos com funil e comparadores** enxergam todos os espaços.
+- Baús maiores não formam baú duplo.
+
 ## O que ele protege
 
 - **Tesouros do mundo:** baús e barris gerados pelo mundo ficam no lugar, abertos ou não. Isso preserva o tesouro por jogador do Lootin.
@@ -33,14 +47,18 @@ Fora de terreno protegido, qualquer um pode levar um baú colocado por outro jog
 ## Instalação
 
 1. Faça um backup do mundo.
-2. Coloque o [`chestpack-fenix-1.1.0.jar`](dist/chestpack-fenix-1.1.0.jar) na pasta `plugins` do servidor.
+2. Coloque o [`chestpack-fenix-1.2.0.jar`](dist/chestpack-fenix-1.2.0.jar) na pasta `plugins` do servidor.
 3. Reinicie o servidor.
 
 Não use junto com o data pack original. O vane e o Lootin são opcionais.
 
+**Só funciona no Minecraft 1.21.4**, porque os baús maiores usam partes internas do servidor. Enquanto o plugin estiver fora, não quebre nem mova um baú maior: o que passa dos 27 primeiros espaços fica guardado, mas se perde junto com o baú.
+
 ## Texturas
 
 Ao entrar, cada jogador recebe a oferta do pacote de texturas original, vindo da página do autor no Modrinth. Quem recusar ainda joga, mas vê a mochila sem textura. O link e a opção `required` ficam em `plugins/ChestpackFenix/config.yml`.
+
+Os baús maiores têm um segundo pacote, o [`chestpack-fenix-textures-1.0.0.zip`](dist/chestpack-fenix-textures-1.0.0.zip), também oferecido ao entrar. Quem recusar vê baús normais. A opção é `larger-chests-resource-pack`.
 
 Para oferecer também outros pacotes, como os que os data packs precisam, adicione-os em `extra-resource-packs`, no mesmo arquivo.
 
@@ -48,16 +66,18 @@ Os textos dentro do jogo estão em português do Brasil.
 
 ## Compilação
 
-Você precisa do JDK 21, da pasta `libraries` que o Paper 1.21.4 (build 232) cria na primeira vez que liga e de uma pasta com o `vane-core` e o `vane-regions` 1.17.3.
+Você precisa do JDK 21, da pasta de um servidor Paper 1.21.4 (build 232) que já tenha sido ligado uma vez e de uma pasta com o `vane-core` e o `vane-regions` 1.17.3.
 
 ```sh
-./build.sh /caminho/do/jdk-21/bin /caminho/do/servidor/libraries /caminho/dos/jars-do-vane
+./build.sh /caminho/do/jdk-21/bin /caminho/do/servidor /caminho/dos/jars-do-vane
 ```
 
 ## Situação dos testes
 
-Testado em um servidor Paper 1.21.4 separado, com vane 1.17.3, Lootin 14.0.2 e um jogador simulado: baús de tesouro, terrenos protegidos, colocação recusada, baús duplos, uso repetido, sobrecarga e fornalha. Ainda não testado: montagem na bancada, pausa depois de comer, receitas, burros, ejetores e as texturas em um jogo de verdade.
+Testado em um servidor Paper 1.21.4 separado, com vane 1.17.3, Lootin 14.0.2 e um jogador simulado: baús de tesouro, terrenos protegidos, colocação recusada, baús duplos, uso repetido, sobrecarga e fornalha. Os baús maiores passaram por fabricação, melhoria, transporte repetido, recarga do mapa, reinício do servidor, quebra, explosão, funis e carrinho com funil, sem perder nem duplicar itens. A tampa foi medida e se move junto com a do baú normal. Ainda não testado: a aparência dos baús maiores em um jogo de verdade, montagem na bancada, pausa depois de comer, receitas, burros, ejetores e as texturas em um jogo de verdade.
 
 ## Licença
 
-[MIT](LICENSE), como o original. As texturas pertencem a RedSyven e não estão incluídas aqui.
+[MIT](LICENSE), como o original. As texturas originais da mochila pertencem a RedSyven.
+
+A pasta `resource-pack` e o zip de texturas são [GPL-3.0](resource-pack/LICENSE.txt), porque usam as texturas do mod [Iron Chests](https://github.com/progwml6/ironchest). Os créditos completos estão em [CREDITS.txt](resource-pack/CREDITS.txt).

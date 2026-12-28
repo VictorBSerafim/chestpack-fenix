@@ -12,7 +12,7 @@ import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 
-/** A full backpack is still a chest item: vanilla uses that consume a chest would destroy everything inside it. */
+/** Full backpacks and larger chests are still chest items: vanilla uses that consume a chest would waste them. */
 final class ContentGuard implements Listener {
     private final ChestpackItems items;
 
@@ -22,28 +22,29 @@ final class ContentGuard implements Listener {
 
     @EventHandler
     public void onCraft(PrepareItemCraftEvent event) {
-        if (containsFull(event.getInventory().getMatrix())) {
+        if (!TierRecipes.isOurs(event.getRecipe()) && containsProtected(event.getInventory().getMatrix())) {
             event.getInventory().setResult(null);
         }
     }
 
     @EventHandler
     public void onCrafter(CrafterCraftEvent event) {
-        if (event.getBlock().getState(false) instanceof Container crafter && containsFull(crafter.getInventory().getContents())) {
+        if (!TierRecipes.isOurs(event.getRecipe()) && event.getBlock().getState(false) instanceof Container crafter
+            && containsProtected(crafter.getInventory().getContents())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler
     public void onBurn(FurnaceBurnEvent event) {
-        if (items.isFull(event.getFuel())) {
+        if (items.mustStayWhole(event.getFuel())) {
             event.setCancelled(true);
         }
     }
 
     @EventHandler
     public void onDispense(BlockDispenseEvent event) {
-        if (items.isFull(event.getItem()) && event.getBlock().getState(false) instanceof Dispenser) {
+        if (items.mustStayWhole(event.getItem()) && event.getBlock().getState(false) instanceof Dispenser) {
             event.setCancelled(true);
         }
     }
@@ -51,14 +52,14 @@ final class ContentGuard implements Listener {
     @EventHandler
     public void onEntityUse(PlayerInteractEntityEvent event) {
         if (event.getRightClicked() instanceof ChestedHorse
-            && items.isFull(event.getPlayer().getInventory().getItem(event.getHand()))) {
+            && items.mustStayWhole(event.getPlayer().getInventory().getItem(event.getHand()))) {
             event.setCancelled(true);
         }
     }
 
-    private boolean containsFull(ItemStack[] stacks) {
+    private boolean containsProtected(ItemStack[] stacks) {
         for (ItemStack stack : stacks) {
-            if (items.isFull(stack)) {
+            if (items.mustStayWhole(stack)) {
                 return true;
             }
         }

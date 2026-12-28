@@ -2,6 +2,7 @@ package fenix.chestpack;
 
 import java.nio.charset.StandardCharsets;
 import java.util.HexFormat;
+import java.util.Objects;
 import java.util.UUID;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -11,14 +12,15 @@ record TexturePack(UUID id, String url, byte[] sha1, String prompt, boolean requ
     private static final int SHA1_BYTES = 20;
 
     static TexturePack from(ConfigurationSection config) {
-        String sha1 = config.getString("sha1", "");
+        // Without a second argument, sections missing from an older config.yml use the values shipped with the plugin.
+        String sha1 = Objects.requireNonNullElse(config.getString("sha1"), "");
         byte[] hash = HexFormat.of().parseHex(sha1);
         if (hash.length != SHA1_BYTES) {
             throw new IllegalArgumentException("sha1 must have 40 hexadecimal digits");
         }
         UUID id = UUID.nameUUIDFromBytes(("chestpack-fenix:" + sha1).getBytes(StandardCharsets.UTF_8));
-        return new TexturePack(id, config.getString("url", ""), hash,
-            config.getString("prompt", ""), config.getBoolean("required"));
+        return new TexturePack(id, Objects.requireNonNullElse(config.getString("url"), ""), hash,
+            Objects.requireNonNullElse(config.getString("prompt"), ""), config.getBoolean("required"));
     }
 
     void offer(Player player) {

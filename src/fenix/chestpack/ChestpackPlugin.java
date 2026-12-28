@@ -14,14 +14,23 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ChestpackPlugin extends JavaPlugin {
     private static final int BURDEN_CHECK_TICKS = 10;
+    private static final int MODEL_CHECK_TICKS = 20;
+    private static final String SUPPORTED_VERSION = "1.21.4";
 
     private ChestpackItems items;
     private Burden burden;
     private NamespacedKey recipeKey;
+    private TierChests tierChests;
     private final List<TexturePack> texturePacks = new ArrayList<>();
 
     @Override
     public void onEnable() {
+        // The larger chests replace server internals. Running without them would lose what they hold when broken.
+        if (!Bukkit.getMinecraftVersion().equals(SUPPORTED_VERSION)) {
+            getLogger().severe("This plugin only works on Minecraft " + SUPPORTED_VERSION + ". Do not touch the larger chests until it is back.");
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
         items = new ChestpackItems(this);
         burden = new Burden(this, items);
         RegionAccess regions = Bukkit.getPluginManager().isPluginEnabled("vane-regions")
@@ -30,6 +39,7 @@ public final class ChestpackPlugin extends JavaPlugin {
 
         saveDefaultConfig();
         addTexturePack(getConfig().getConfigurationSection("resource-pack"));
+        addTexturePack(getConfig().getConfigurationSection("larger-chests-resource-pack"));
         ConfigurationSection extraPacks = getConfig().getConfigurationSection("extra-resource-packs");
         if (extraPacks != null) {
             extraPacks.getKeys(false).forEach(name -> addTexturePack(extraPacks.getConfigurationSection(name)));
@@ -44,13 +54,26 @@ public final class ChestpackPlugin extends JavaPlugin {
         recipe.setIngredient('P', new RecipeChoice.MaterialChoice(Tag.PLANKS));
         Bukkit.addRecipe(recipe);
 
+        TierRecipes.register(this, items);
+
         Bukkit.getPluginManager().registerEvents(new ChestpackListener(this, items, regions), this);
         Bukkit.getPluginManager().registerEvents(new ContentGuard(items), this);
         Bukkit.getScheduler().runTaskTimer(this, burden::update, BURDEN_CHECK_TICKS, BURDEN_CHECK_TICKS);
+
+        tierChests = new TierChests(items);
+        Bukkit.getPluginManager().registerEvents(new TierListener(this, items, tierChests, regions), this);
+        Bukkit.getScheduler().runTaskTimer(this, tierChests::moveLids, 1, 1);
+        Bukkit.getScheduler().runTaskTimer(this, tierChests::refreshModels, MODEL_CHECK_TICKS, MODEL_CHECK_TICKS);
+        Bukkit.getWorlds().forEach(world -> List.of(world.getLoadedChunks()).forEach(tierChests::attachAll));
     }
 
     @Override
     public void onDisable() {
+        if (tierChests == null) {
+            return;
+        }
+        tierChests.detachAll();
+        TierRecipes.unregister(this);
         Bukkit.getOnlinePlayers().forEach(burden::clear);
         Bukkit.removeRecipe(recipeKey);
     }
@@ -68,6 +91,7 @@ public final class ChestpackPlugin extends JavaPlugin {
 
     void welcome(Player player) {
         player.discoverRecipe(recipeKey);
+        TierRecipes.discover(this, player);
         texturePacks.forEach(pack -> pack.offer(player));
     }
 }

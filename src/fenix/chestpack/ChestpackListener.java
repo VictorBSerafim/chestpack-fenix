@@ -91,7 +91,7 @@ final class ChestpackListener implements Listener {
     }
 
     /** Unopened world containers still have a loot table; Lootin leaves its own keys once one has been opened. */
-    private static boolean isWorldLoot(Container container) {
+    static boolean isWorldLoot(Container container) {
         return container instanceof Lootable lootable && lootable.hasLootTable()
             || container.getPersistentDataContainer().getKeys().stream().anyMatch(key ->
                 key.getNamespace().equals(LOOTIN_NAMESPACE) && !key.getKey().equals(LOOTIN_PLACED_BY_PLAYER));
@@ -137,7 +137,7 @@ final class ChestpackListener implements Listener {
         }
     }
 
-    private static void refuse(Player player, String message) {
+    static void refuse(Player player, String message) {
         player.sendActionBar(Component.text(message, NamedTextColor.RED));
         player.playSound(player, Sound.BLOCK_CHEST_LOCKED, SoundCategory.BLOCKS, 1, 1);
     }
