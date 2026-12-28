@@ -47,7 +47,7 @@ Outside protected land, anyone can take a container placed by another player.
 ## Installation
 
 1. Back up your world.
-2. Put [`chestpack-fenix-1.2.1.jar`](dist/chestpack-fenix-1.2.1.jar) in the server's `plugins` folder.
+2. Put [`chestpack-fenix-1.2.2.jar`](dist/chestpack-fenix-1.2.2.jar) in the server's `plugins` folder.
 3. Restart the server.
 
 Don't use it together with the original data pack. vane and Lootin are optional.

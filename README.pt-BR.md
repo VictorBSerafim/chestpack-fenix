@@ -47,7 +47,7 @@ Fora de terreno protegido, qualquer um pode levar um baú colocado por outro jog
 ## Instalação
 
 1. Faça um backup do mundo.
-2. Coloque o [`chestpack-fenix-1.2.1.jar`](dist/chestpack-fenix-1.2.1.jar) na pasta `plugins` do servidor.
+2. Coloque o [`chestpack-fenix-1.2.2.jar`](dist/chestpack-fenix-1.2.2.jar) na pasta `plugins` do servidor.
 3. Reinicie o servidor.
 
 Não use junto com o data pack original. O vane e o Lootin são opcionais.
