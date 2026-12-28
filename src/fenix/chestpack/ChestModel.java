@@ -1,7 +1,7 @@
 package fenix.chestpack;
 
 import org.bukkit.Location;
-import org.bukkit.block.data.type.Chest;
+import org.bukkit.block.BlockFace;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -9,7 +9,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * The textured body and lid shown over a larger chest. The normal chest stays underneath and opens on its own, so the
+ * The textured body and lid shown over a larger chest or ender chest. The normal chest stays underneath and opens on its own, so the
  * lid follows the client's animation step by step: any difference would let the wooden lid show through.
  *
  * <p>The lid stands on its hinge and opens by changing its pitch. Clients turn entities exactly as they turn a chest
@@ -17,7 +17,7 @@ import org.joml.Vector3f;
  *
  * <p>Positions are in blocks from the centre of the chest, with y up and z towards its back.
  */
-final class ChestModel {
+final class ChestModel implements TierModel {
     private static final int OPENING_TICKS = 10;
     private static final Vector3f HINGE = new Vector3f(0, 0.0625f, 0.4375f);
     private static final Vector3f BODY_CENTER = new Vector3f(0, -0.1875f, 0);
@@ -30,39 +30,29 @@ final class ChestModel {
     private final ItemDisplay lid;
     private int openedTicks;
 
-    ChestModel(Location center, Chest chest, ChestTier tier, ChestpackItems items) {
+    ChestModel(Location center, BlockFace facing, StorageKind kind, ChestTier tier, ChestpackItems items) {
         // Item displays show the back of the model towards their yaw.
-        Vector back = chest.getFacing().getOppositeFace().getDirection();
+        Vector back = facing.getOppositeFace().getDirection();
         Location location = center.clone().setDirection(back);
         Location hinge = location.clone().add(back.multiply(HINGE.z)).add(0, HINGE.y, 0);
-        body = spawn(location, items, tier, "body", pose(BODY_CENTER, BODY_SCALE, new Vector3f()));
-        lid = spawn(hinge, items, tier, "lid", pose(LID_CENTER, LID_SCALE, HINGE));
+        body = TierModel.spawn(location, items.createModelPart(kind, tier, "body"), pose(BODY_CENTER, BODY_SCALE, new Vector3f()));
+        lid = TierModel.spawn(hinge, items.createModelPart(kind, tier, "lid"), pose(LID_CENTER, LID_SCALE, HINGE));
     }
 
-    private static ItemDisplay spawn(Location location, ChestpackItems items, ChestTier tier, String part, Transformation pose) {
-        return location.getWorld().spawn(location, ItemDisplay.class, display -> {
-            display.setPersistent(false);
-            display.setItemStack(items.createModelPart(tier, part));
-            display.setTransformation(pose);
-            display.setTeleportDuration(1);
-        });
+    @Override
+    public boolean isUsable() {
+        return TierModel.exists(body) && TierModel.exists(lid);
     }
 
-    boolean exists() {
-        return exists(body) && exists(lid);
-    }
-
-    private static boolean exists(ItemDisplay display) {
-        return display.getWorld().getEntity(display.getUniqueId()) != null;
-    }
-
-    void remove() {
+    @Override
+    public void remove() {
         body.remove();
         lid.remove();
     }
 
-    /** Must run once per tick, like the client's own animation. */
-    void moveLid(boolean open) {
+    /** Once per tick, like the client's own animation. */
+    @Override
+    public void animate(boolean open) {
         int next = Math.clamp(openedTicks + (open ? 1 : -1), 0, OPENING_TICKS);
         if (next != openedTicks) {
             openedTicks = next;

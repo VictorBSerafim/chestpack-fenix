@@ -10,8 +10,10 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
+import org.bukkit.block.ShulkerBox;
 import org.bukkit.block.data.type.Chest;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Item;
@@ -33,7 +35,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
-/** Placing, upgrading and breaking the larger chests. */
+/** Placing, upgrading and breaking the larger chests, barrels, ender chests and shulker boxes. */
 final class TierListener implements Listener {
     private final Plugin plugin;
     private final ChestpackItems items;
@@ -60,11 +62,11 @@ final class TierListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
-        if (!event.canBuild() || !(block.getBlockData() instanceof Chest data)) {
+        if (!event.canBuild()) {
             return;
         }
         boolean larger = items.tierOf(event.getItemInHand()).isPresent();
-        if (data.getType() != Chest.Type.SINGLE
+        if (block.getBlockData() instanceof Chest data && data.getType() != Chest.Type.SINGLE
             && (larger || TierChests.tierAt(TierChests.partnerOf(block, data)).isPresent())) {
             TierChests.separate(block);
         }
@@ -83,22 +85,27 @@ final class TierListener implements Listener {
         Player player = event.getPlayer();
         ItemStack payment = event.getItem();
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND || !player.isSneaking()
-            || block == null || block.getType() != Material.CHEST || payment == null
+            || block == null || payment == null
             || event.useInteractedBlock() == Event.Result.DENY) {
             return;
         }
+        Optional<StorageKind> found = StorageKind.of(block.getType());
+        if (found.isEmpty()) {
+            return;
+        }
+        StorageKind kind = found.get();
         Optional<ChestTier> next = ChestTier.after(TierChests.tierAt(block).orElse(null));
         if (next.isEmpty() || payment.getType() != next.get().material) {
             return;
         }
         ChestTier tier = next.get();
         event.setCancelled(true);
-        if (((Chest) block.getBlockData()).getType() != Chest.Type.SINGLE) {
+        if (block.getBlockData() instanceof Chest data && data.getType() != Chest.Type.SINGLE) {
             ChestpackListener.refuse(player, "Separe o baú duplo antes de melhorar.");
-        } else if (ChestpackListener.isWorldLoot((Container) block.getState(false))) {
+        } else if (block.getState(false) instanceof Container container && ChestpackListener.isWorldLoot(container)) {
             ChestpackListener.refuse(player, "Este baú é de todos: baús de tesouro não podem ser melhorados.");
         } else if (!regions.mayTake(player, block)) {
-            ChestpackListener.refuse(player, "Terreno protegido: você não pode melhorar este baú.");
+            ChestpackListener.refuse(player, "Terreno protegido: você não pode melhorar " + kind.thisNoun() + ".");
         } else if (player.getGameMode() != GameMode.CREATIVE && payment.getAmount() < ChestTier.UPGRADE_COST) {
             ChestpackListener.refuse(player, "Você precisa de " + ChestTier.UPGRADE_COST + " " + tier.materialName + " na mão.");
         } else {
@@ -108,20 +115,22 @@ final class TierListener implements Listener {
             chests.upgrade(block, tier);
             block.getWorld().playSound(block.getLocation().toCenterLocation(),
                 Sound.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 1, 1);
-            player.sendActionBar(Component.text(tier.displayName + ": " + tier.slots() + " espaços", NamedTextColor.GREEN));
+            player.sendActionBar(Component.text(kind.nameOf(tier) + ": " + tier.slots() + " espaços", NamedTextColor.GREEN));
         }
     }
 
-    /** Vanilla drops a normal chest item, which comes after the contents. */
+    /** Vanilla drops a normal item, which comes after the contents. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onDrop(BlockDropItemEvent event) {
-        if (!(event.getBlockState() instanceof org.bukkit.block.Chest chest)) {
+        // Shulker boxes keep their items, see ShulkerListener.
+        if (!(event.getBlockState() instanceof Container container) || container instanceof ShulkerBox) {
             return;
         }
-        items.tierOf(chest).ifPresent(tier -> {
+        items.tierOf(container).ifPresent(tier -> {
             for (Item drop : event.getItems().reversed()) {
-                if (drop.getItemStack().getType() == Material.CHEST) {
-                    drop.setItemStack(items.createTierChest(tier, chest.customName()));
+                if (drop.getItemStack().getType() == container.getType()) {
+                    StorageKind.of(container.getType()).ifPresent(kind ->
+                        drop.setItemStack(items.createTierBlock(kind, tier, container.customName())));
                     return;
                 }
             }
@@ -138,22 +147,30 @@ final class TierListener implements Listener {
         blowUp(event.blockList());
     }
 
-    /** Explosions have no drop event, so the larger chests are broken here instead. */
+    /** Explosions have no drop event, so the larger blocks are broken here instead. */
     private void blowUp(List<Block> blocks) {
         for (Block block : new ArrayList<>(blocks)) {
+            if (Tag.SHULKER_BOXES.isTagged(block.getType())) {
+                continue;
+            }
             TierChests.tierAt(block).ifPresent(tier -> {
+                StorageKind kind = StorageKind.of(block.getType()).orElseThrow();
                 blocks.remove(block);
-                org.bukkit.block.Chest chest = (org.bukkit.block.Chest) block.getState(false);
-                Inventory inventory = chest.getBlockInventory();
                 List<ItemStack> drops = new ArrayList<>();
-                inventory.forEach(stack -> {
-                    if (stack != null) {
-                        drops.add(stack.clone());
-                    }
-                });
-                drops.add(items.createTierChest(tier, chest.customName()));
-                List.copyOf(inventory.getViewers()).forEach(HumanEntity::closeInventory);
-                inventory.clear();
+                Component customName = null;
+                // Ender chests hold nothing themselves.
+                if (block.getState(false) instanceof Container container) {
+                    Inventory inventory = container instanceof org.bukkit.block.Chest chest ? chest.getBlockInventory() : container.getInventory();
+                    inventory.forEach(stack -> {
+                        if (stack != null) {
+                            drops.add(stack.clone());
+                        }
+                    });
+                    customName = container.customName();
+                    List.copyOf(inventory.getViewers()).forEach(HumanEntity::closeInventory);
+                    inventory.clear();
+                }
+                drops.add(items.createTierBlock(kind, tier, customName));
                 block.setType(Material.AIR);
                 drops.forEach(drop -> block.getWorld().dropItemNaturally(block.getLocation().toCenterLocation(), drop));
             });

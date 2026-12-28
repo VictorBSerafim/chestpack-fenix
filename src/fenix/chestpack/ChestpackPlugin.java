@@ -58,11 +58,14 @@ public final class ChestpackPlugin extends JavaPlugin {
 
         Bukkit.getPluginManager().registerEvents(new ChestpackListener(this, items, regions), this);
         Bukkit.getPluginManager().registerEvents(new ContentGuard(items), this);
+        Bukkit.getPluginManager().registerEvents(new CarryLimit(items), this);
         Bukkit.getScheduler().runTaskTimer(this, burden::update, BURDEN_CHECK_TICKS, BURDEN_CHECK_TICKS);
 
         tierChests = new TierChests(items);
         Bukkit.getPluginManager().registerEvents(new TierListener(this, items, tierChests, regions), this);
-        Bukkit.getScheduler().runTaskTimer(this, tierChests::moveLids, 1, 1);
+        Bukkit.getPluginManager().registerEvents(new EnderChestListener(items), this);
+        Bukkit.getPluginManager().registerEvents(new ShulkerListener(this, items, tierChests), this);
+        Bukkit.getScheduler().runTaskTimer(this, tierChests::animateModels, 1, 1);
         Bukkit.getScheduler().runTaskTimer(this, tierChests::refreshModels, MODEL_CHECK_TICKS, MODEL_CHECK_TICKS);
         Bukkit.getWorlds().forEach(world -> List.of(world.getLoadedChunks()).forEach(tierChests::attachAll));
     }

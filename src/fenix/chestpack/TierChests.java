@@ -7,65 +7,84 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
+import net.minecraft.world.level.block.entity.TrappedChestBlockEntity;
 import org.bukkit.Chunk;
-import org.bukkit.Material;
+import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.craftbukkit.inventory.CraftItemStack;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
+import org.bukkit.block.data.Directional;
 import org.bukkit.block.data.type.Chest;
 import org.bukkit.craftbukkit.CraftWorld;
 import org.bukkit.craftbukkit.block.CraftBlock;
 import org.bukkit.entity.HumanEntity;
 
-/** Swaps vanilla chest block entities for larger ones and keeps the textured model over each of them. Main thread only. */
+/** Swaps vanilla block entities for larger ones and keeps the textured model over each of them. Main thread only. */
 final class TierChests {
     private final ChestpackItems items;
-    private final Set<TierChestEntity> loaded = new HashSet<>();
+    private final Set<TierBlock> loaded = new HashSet<>();
 
     TierChests(ChestpackItems items) {
         this.items = items;
     }
 
     static Optional<ChestTier> tierAt(Block block) {
-        return block.getType() == Material.CHEST
-            && levelOf(block).getBlockEntity(positionOf(block)) instanceof ChestBlockEntity chest
-            ? savedTier(chest) : Optional.empty();
+        return Optional.ofNullable(storageAt(block)).flatMap(TierChests::savedTier);
     }
 
-    private static Optional<ChestTier> savedTier(ChestBlockEntity chest) {
-        return chest.persistentDataContainer.getTag(TierChestEntity.TIER_KEY) instanceof StringTag id
+    /** Null when the block is not one of ours to enlarge. */
+    private static BlockEntity storageAt(Block block) {
+        return isStorage(block) ? levelOf(block).getBlockEntity(positionOf(block)) : null;
+    }
+
+    private static boolean isStorage(Block block) {
+        return StorageKind.of(block.getType()).isPresent();
+    }
+
+    private static Optional<ChestTier> savedTier(BlockEntity storage) {
+        return storage.persistentDataContainer.getTag(TierBlock.TIER_KEY) instanceof StringTag id
             ? ChestTier.byId(id.getAsString()) : Optional.empty();
     }
 
-    /** Restores the size of a chest that was just placed or loaded from disk. The model follows in {@link #refreshModels}. */
+    /** Restores the size of a block that was just placed or loaded from disk. The model follows in {@link #refreshModels}. */
     void attach(Block block) {
-        ServerLevel level = levelOf(block);
-        if (block.getType() != Material.CHEST
-            || !(level.getBlockEntity(positionOf(block)) instanceof ChestBlockEntity chest)) {
+        BlockEntity storage = storageAt(block);
+        if (storage == null) {
             return;
         }
-        // The server may keep an unloaded chunk in memory and bring it back with its larger chests in place.
-        if (chest instanceof TierChestEntity larger) {
+        // The server may keep an unloaded chunk in memory and bring it back with its larger blocks in place.
+        if (storage instanceof TierBlock larger) {
             loaded.add(larger);
             return;
         }
-        savedTier(chest).ifPresent(tier -> {
+        savedTier(storage).ifPresent(tier -> {
             separate(block);
-            loaded.add((TierChestEntity) replace(level, chest, tier));
+            loaded.add((TierBlock) replace(levelOf(block), storage, tier));
         });
     }
 
     void attachAll(Chunk chunk) {
-        List.copyOf(chunk.getTileEntities(block -> block.getType() == Material.CHEST, false)).stream()
+        List.copyOf(chunk.getTileEntities(TierChests::isStorage, false)).stream()
             .map(BlockState::getBlock).forEach(this::attach);
     }
 
     void upgrade(Block block, ChestTier tier) {
-        ServerLevel level = levelOf(block);
-        if (level.getBlockEntity(positionOf(block)) instanceof ChestBlockEntity chest) {
-            chest.persistentDataContainer.put(TierChestEntity.TIER_KEY, StringTag.valueOf(tier.id));
-            loaded.add((TierChestEntity) replace(level, chest, tier));
+        BlockEntity storage = storageAt(block);
+        if (storage != null) {
+            storage.persistentDataContainer.put(TierBlock.TIER_KEY, StringTag.valueOf(tier.id));
+            loaded.add((TierBlock) replace(levelOf(block), storage, tier));
             refreshModels();
         }
     }
@@ -95,63 +114,109 @@ final class TierChests {
         block.setBlockData(data, false);
     }
 
-    /** Forgets chests that no longer exist and replaces models that are missing. */
+    /** Forgets blocks that no longer exist and replaces models that are missing. */
     void refreshModels() {
-        loaded.removeIf(TierChestEntity::isRemoved);
+        loaded.removeIf(larger -> larger.entity().isRemoved());
         loaded.forEach(this::showModel);
     }
 
-    void moveLids() {
-        for (TierChestEntity chest : loaded) {
-            if (chest.model != null) {
-                chest.model.moveLid(chest.open);
+    void animateModels() {
+        for (TierBlock larger : loaded) {
+            if (larger.model() != null) {
+                larger.model().animate(larger.isOpen());
             }
         }
     }
 
+    /** The shulker box that this item, just dropped, came from. Comparing contents rules out items that merely land there. */
+    Optional<TierShulkerEntity> brokenShulker(Location location, ItemStack item) {
+        ServerLevel level = ((CraftWorld) location.getWorld()).getHandle();
+        BlockPos pos = new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+        net.minecraft.world.item.ItemStack dropped = CraftItemStack.asNMSCopy(item);
+        ItemContainerContents contents = dropped.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY);
+        for (TierBlock larger : loaded) {
+            if (larger instanceof TierShulkerEntity shulker && shulker.isBeingBroken() && shulker.getLevel() == level
+                && shulker.getBlockPos().equals(pos) && dropped.is(shulker.getBlockState().getBlock().asItem())
+                && contents.equals(ItemContainerContents.fromItems(shulker.items()))) {
+                return Optional.of(shulker);
+            }
+        }
+        return Optional.empty();
+    }
+
     void forgetAll(Chunk chunk) {
-        loaded.removeIf(chest -> {
-            BlockPos pos = chest.getBlockPos();
-            boolean inChunk = chest.getLevel() == ((CraftWorld) chunk.getWorld()).getHandle()
+        loaded.removeIf(larger -> {
+            BlockPos pos = larger.entity().getBlockPos();
+            boolean inChunk = larger.entity().getLevel() == ((CraftWorld) chunk.getWorld()).getHandle()
                 && pos.getX() >> 4 == chunk.getX() && pos.getZ() >> 4 == chunk.getZ();
             if (inChunk) {
-                chest.removeModel();
+                larger.removeModel();
             }
             return inChunk;
         });
     }
 
-    /** Leaves plain vanilla chests behind, because the server saves the world after plugins are gone. */
+    /** Leaves plain vanilla blocks behind, because the server saves the world after plugins are gone. */
     void detachAll() {
-        loaded.forEach(chest -> {
-            if (!chest.isRemoved()) {
-                replace((ServerLevel) chest.getLevel(), chest, null);
+        loaded.forEach(larger -> {
+            BlockEntity storage = larger.entity();
+            if (!storage.isRemoved()) {
+                replace((ServerLevel) storage.getLevel(), storage, null);
             }
         });
         loaded.clear();
     }
 
-    private static ChestBlockEntity replace(ServerLevel level, ChestBlockEntity old, ChestTier tier) {
-        // Anyone still looking inside would otherwise keep editing the old contents.
-        List.copyOf(old.getViewers()).forEach(HumanEntity::closeInventory);
-        ChestBlockEntity chest = tier == null
-            ? new ChestBlockEntity(old.getBlockPos(), old.getBlockState())
-            : new TierChestEntity(old.getBlockPos(), old.getBlockState(), tier);
-        chest.loadWithComponents(old.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
-        level.setBlockEntity(chest);
-        chest.setChanged();
-        return chest;
+    private static BlockEntity replace(ServerLevel level, BlockEntity old, ChestTier tier) {
+        closeViewers(level, old);
+        BlockEntity storage = create(old.getBlockPos(), old.getBlockState(), tier);
+        storage.loadWithComponents(old.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+        level.setBlockEntity(storage);
+        storage.setChanged();
+        return storage;
     }
 
-    private void showModel(TierChestEntity chest) {
-        World world = chest.getLevel().getWorld();
-        BlockPos pos = chest.getBlockPos();
+    /** Anyone still looking inside would otherwise keep using the old block. */
+    private static void closeViewers(ServerLevel level, BlockEntity storage) {
+        if (storage instanceof Container container) {
+            List.copyOf(container.getViewers()).forEach(HumanEntity::closeInventory);
+        } else if (storage instanceof EnderChestBlockEntity enderChest) {
+            List.copyOf(level.players()).stream().filter(player -> player.getEnderChestInventory().isActiveChest(enderChest))
+                .forEach(player -> player.getBukkitEntity().closeInventory());
+        }
+    }
+
+    private static BlockEntity create(BlockPos pos, net.minecraft.world.level.block.state.BlockState state, ChestTier tier) {
+        if (state.is(Blocks.BARREL)) {
+            return tier == null ? new BarrelBlockEntity(pos, state) : new TierBarrelEntity(pos, state, tier);
+        }
+        if (state.is(Blocks.ENDER_CHEST)) {
+            return tier == null ? new EnderChestBlockEntity(pos, state) : new TierEnderChestEntity(pos, state, tier);
+        }
+        if (state.is(Blocks.TRAPPED_CHEST)) {
+            return tier == null ? new TrappedChestBlockEntity(pos, state) : new TierTrappedChestEntity(pos, state, tier);
+        }
+        if (state.getBlock() instanceof ShulkerBoxBlock) {
+            return tier == null ? new ShulkerBoxBlockEntity(pos, state) : new TierShulkerEntity(pos, state, tier);
+        }
+        return tier == null ? new ChestBlockEntity(pos, state) : new TierChestEntity(pos, state, tier);
+    }
+
+    private void showModel(TierBlock larger) {
+        World world = larger.entity().getLevel().getWorld();
+        BlockPos pos = larger.entity().getBlockPos();
         Block block = world.getBlockAt(pos.getX(), pos.getY(), pos.getZ());
-        if (chest.model != null && chest.model.exists() || !block.getChunk().isEntitiesLoaded()) {
+        if (larger.model() != null && larger.model().isUsable() || !block.getChunk().isEntitiesLoaded()) {
             return;
         }
-        chest.removeModel();
-        chest.model = new ChestModel(block.getLocation().toCenterLocation(), (Chest) block.getBlockData(), chest.tier, items);
+        larger.removeModel();
+        StorageKind kind = StorageKind.of(block.getType()).orElseThrow();
+        Location center = block.getLocation().toCenterLocation();
+        larger.setModel(switch (kind) {
+            case BARREL -> new BarrelModel(block, larger.tier(), items, larger.isOpen());
+            case SHULKER_BOX -> new ShulkerModel(center, larger.entity().getBlockState().getValue(ShulkerBoxBlock.FACING), larger.tier(), items);
+            case CHEST, TRAPPED_CHEST, ENDER_CHEST -> new ChestModel(center, ((Directional) block.getBlockData()).getFacing(), kind, larger.tier(), items);
+        });
     }
 
     private static ServerLevel levelOf(Block block) {

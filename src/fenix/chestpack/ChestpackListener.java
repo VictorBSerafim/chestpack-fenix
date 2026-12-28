@@ -1,6 +1,8 @@
 package fenix.chestpack;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
@@ -12,6 +14,7 @@ import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
+import org.bukkit.block.TileState;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -24,6 +27,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.loot.Lootable;
@@ -59,29 +63,45 @@ final class ChestpackListener implements Listener {
         }
         event.setCancelled(true);
         Player player = event.getPlayer();
-        if (!(block.getState(false) instanceof Container container)) {
-            return;
-        }
-        if (isWorldLoot(container)) {
+        if (block.getState(false) instanceof Container container && isWorldLoot(container)) {
             refuse(player, "Este baú é de todos: a mochila não pode levar baús de tesouro.");
         } else if (!regions.mayTake(player, block)) {
             refuse(player, "Terreno protegido: você não pode levar este baú.");
+        } else if (items.countFull(player) >= CarryLimit.MAX_CARRIED) {
+            refuse(player, CarryLimit.LIMIT_MESSAGE);
+        } else if (block.getState(false) instanceof Container container && holds(container, items::isFull)) {
+            refuse(player, "Tire primeiro a mochila cheia que está aí dentro.");
+        } else if (block.getState(false) instanceof Container container && holds(container, ChestpackItems::holdsItems)) {
+            refuse(player, "Tire primeiro as shulkers com itens. Vazias podem ir.");
         } else {
-            pickUp(player, block, container);
+            pickUp(player, block);
         }
     }
 
-    private void pickUp(Player player, Block block, Container container) {
-        // Anyone still looking inside could otherwise take items that are already in the backpack.
-        List.copyOf(container.getInventory().getViewers()).forEach(HumanEntity::closeInventory);
-        ItemStack full = items.createFull((Container) block.getState());
+    /** A backpack full of full shulker boxes would be endless room, like the backpacks in {@link CarryLimit}. */
+    private static boolean holds(Container container, Predicate<ItemStack> unwanted) {
+        Inventory inventory = container instanceof org.bukkit.block.Chest chest ? chest.getBlockInventory() : container.getInventory();
+        return Arrays.stream(inventory.getContents()).anyMatch(unwanted);
+    }
+
+    private void pickUp(Player player, Block block) {
+        // Ender chests hold nothing themselves.
+        Container container = block.getState(false) instanceof Container found ? found : null;
+        if (container != null) {
+            // Anyone still looking inside could otherwise take items that are already in the backpack.
+            List.copyOf(container.getInventory().getViewers()).forEach(HumanEntity::closeInventory);
+        }
+        ItemStack full = items.createFull((TileState) block.getState());
         if (container instanceof org.bukkit.block.Chest chest) {
             chest.getBlockInventory().clear();
-        } else {
+        } else if (container != null) {
             container.getInventory().clear();
         }
         block.setType(Material.AIR);
-        player.getInventory().setItemInMainHand(full);
+        // Straight to the back. Whatever was in the off hand takes the place of the empty backpack.
+        PlayerInventory inventory = player.getInventory();
+        inventory.setItemInMainHand(inventory.getItemInOffHand());
+        inventory.setItemInOffHand(full);
 
         Location center = block.getLocation().toCenterLocation();
         World world = block.getWorld();

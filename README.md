@@ -3,31 +3,42 @@
 [![English](https://img.shields.io/badge/English-1f6feb?style=for-the-badge)](README.md)
 [![Mudar para português](https://img.shields.io/badge/Portugu%C3%AAs-30363d?style=for-the-badge)](README.pt-BR.md)
 
-A Paper 1.21.4 plugin that lets players carry a chest or barrel, with everything inside, on their back.
+A Paper 1.21.4 plugin that lets players carry a chest, barrel or shulker box, with everything inside, on their back. It also adds larger versions of them and of the ender chest.
 
 It is my version of the [Chestpack Backpacks](https://modrinth.com/datapack/chestpack-backpacks) data pack 1.5 by **RedSyven**, rewritten as a plugin so it can respect other plugins. It is unofficial: report its problems here, not to the original author.
 
 ## What it does
 
-- Hit a chest, trapped chest or barrel with the empty backpack to pick it up.
+- Hit a chest, trapped chest, barrel, shulker box or ender chest with the empty backpack to pick it up. It goes straight to your off hand, which is your back. Whatever was there moves to your main hand.
 - Use the full backpack on the ground to put the container back, with its items and custom name.
 - In the off hand, the full backpack gives 5 armor, 0.1 knockback resistance and 3% speed.
-- Carrying two or more full backpacks slows the player down.
+- Each player carries one full backpack at most, on the back or anywhere in the inventory. Anyone who still has more from an older version is slowed down.
 - From a double chest, only the half you hit is taken.
 
-## Larger chests
+## Larger chests, barrels, shulker boxes and ender chests
 
-| Chest | Slots | Material |
+| Size | Slots | Material |
 |---|---|---|
 | Iron | 36 | 8 iron ingots |
 | Gold | 45 | 8 gold ingots |
 | Diamond | 54, like a double chest | 8 diamonds |
 
-- **On a crafting table:** surround the previous chest with 8 of the material. The iron chest starts from a normal chest.
-- **On a placed chest:** sneak and use 8 of the material on it. The items stay inside.
-- **In the backpack:** they work like a normal chest, with every item.
-- **Hoppers, hopper minecarts and comparators** see every slot.
+- **On a crafting table:** surround the previous one with 8 of the material. Iron starts from the normal block.
+- **On a placed block:** sneak and use 8 of the material on it. The items stay inside.
+- **In the backpack:** they work like the normal ones, with every item.
+- **Hoppers, hopper minecarts and comparators** see every slot, except in ender chests, as in vanilla.
+- **Trapped chests** have their own three sizes and still give a redstone signal.
 - Larger chests never form double chests.
+
+**Shulker boxes** keep their items when broken, crafted into the next size or dyed, in all 17 colours. They still refuse other shulker boxes. Dispensers can't place the larger ones.
+
+**Ender chests** share the same items everywhere, separately for each player. The size only decides how many slots you can reach: open an iron one and you see the first 36 of your 54. The others stay saved. The larger ones always drop themselves when broken. In the backpack an ender chest holds nothing, so losing it loses no items.
+
+## No endless inventory
+
+- **Full backpacks** can't go into any container, bundle or hopper. An empty chest without a backpack can.
+- **Shulker boxes with items** keep a chest or barrel from being picked up. Take them out first; empty ones can stay. You can still carry as many shulker boxes in your inventory as fit.
+- Backpacks stored inside a container before this rule can be taken out, one at a time.
 
 ## What it protects
 
@@ -47,18 +58,18 @@ Outside protected land, anyone can take a container placed by another player.
 ## Installation
 
 1. Back up your world.
-2. Put [`chestpack-fenix-1.2.2.jar`](dist/chestpack-fenix-1.2.2.jar) in the server's `plugins` folder.
+2. Put [`chestpack-fenix-1.3.0.jar`](dist/chestpack-fenix-1.3.0.jar) in the server's `plugins` folder.
 3. Restart the server.
 
 Don't use it together with the original data pack. vane and Lootin are optional.
 
-**It only works on Minecraft 1.21.4**, because the larger chests use server internals. While the plugin is missing, don't break or move a larger chest: whatever is past the first 27 slots stays saved, but is lost together with the chest.
+**It only works on Minecraft 1.21.4**, because the larger blocks use server internals. While the plugin is missing, don't break or move them: whatever is past the first 27 slots stays saved, but is lost together with the block. The extra ender chest slots are saved with the player and come back with the plugin.
 
 ## Textures
 
 Players are offered the original resource pack when they join, from the author's Modrinth page. Whoever refuses can still play, but sees the backpack without its texture. The link and the `required` option are in `plugins/ChestpackFenix/config.yml`.
 
-The larger chests have a second pack, [`chestpack-fenix-textures-1.0.1.zip`](dist/chestpack-fenix-textures-1.0.1.zip), also offered on join. Whoever refuses it sees normal chests. The option is `larger-chests-resource-pack`.
+The larger blocks have a second pack, [`chestpack-fenix-textures-1.1.0.zip`](dist/chestpack-fenix-textures-1.1.0.zip), also offered on join. Whoever refuses it sees the normal ones. The option is `larger-chests-resource-pack`.
 
 To offer other packs too, such as the ones data packs need, add them under `extra-resource-packs` in the same file.
 
@@ -74,7 +85,14 @@ You need JDK 21, the folder of a Paper 1.21.4 (build 232) server that has been s
 
 ## Test status
 
-Tested on a separate Paper 1.21.4 server with vane 1.17.3, Lootin 14.0.2 and a simulated player: loot chests, protected land, refused placement, double chests, repeated use, overload and furnace. The larger chests went through crafting, upgrading, repeated carrying, map reloads, a server restart, breaking, an explosion, hoppers and a hopper minecart without losing or duplicating items. The lid was measured to move in step with the normal chest. Not tested yet: the look of the larger chests in a real game client, crafting by hand, the pause after eating, recipes, donkeys, dispensers, and the backpack textures in a real game client.
+Tested on a separate Paper 1.21.4 server with vane 1.17.3, Lootin 14.0.2 and a simulated player.
+
+- **Backpack:** loot chests, protected land, refused placement, double chests and repeated use. The limit of one full backpack was tried with clicks, drags, number keys, hoppers, bundles, item pickup and armor stands.
+- **Larger chests, trapped chests, barrels and shulker boxes:** crafting, upgrading, carrying, breaking, explosions, hoppers and comparators, without losing or duplicating items. Map reloads were tested with chests, trapped chests and barrels, and server restarts with chests, barrels and shulker boxes. Shulker boxes also went through pistons, dyeing and washing.
+- **Larger ender chests:** sharing between sizes, hidden slots, death and a server restart.
+- **Items made with version 1.2.2** still work in recipes and keep their contents.
+
+Not tested yet: two players at the same ender chest, crafter blocks, donkeys, dispensers, the pause after eating, and the look of the new blocks in a real game client.
 
 ## License
 

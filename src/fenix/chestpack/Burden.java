@@ -10,12 +10,10 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
-/** Carrying more than one full backpack slows the player down, with the original data pack's values. */
+/** Whoever still has more full backpacks than {@link CarryLimit} allows is slowed down, with the original data pack's values. */
 final class Burden {
-    private static final int MAX_WITHOUT_BURDEN = 1;
     private static final Map<Attribute, Double> PENALTIES = Map.of(
         Attribute.ATTACK_DAMAGE, -0.9,
         Attribute.ATTACK_SPEED, -0.7,
@@ -33,23 +31,13 @@ final class Burden {
 
     void update() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            if (countFull(player) > MAX_WITHOUT_BURDEN) {
+            if (items.countFull(player) > CarryLimit.MAX_CARRIED) {
                 apply(player);
                 player.sendActionBar(Component.text("Mochilas demais! Você está sobrecarregado.", NamedTextColor.RED));
             } else {
                 clear(player);
             }
         }
-    }
-
-    private int countFull(Player player) {
-        int count = items.isFull(player.getItemOnCursor()) ? 1 : 0;
-        for (ItemStack stack : player.getInventory().getContents()) {
-            if (items.isFull(stack)) {
-                count++;
-            }
-        }
-        return count;
     }
 
     private void apply(Player player) {

@@ -3,31 +3,42 @@
 [![Switch to English](https://img.shields.io/badge/English-30363d?style=for-the-badge)](README.md)
 [![Português](https://img.shields.io/badge/Portugu%C3%AAs-1f6feb?style=for-the-badge)](README.pt-BR.md)
 
-Um plugin para Paper 1.21.4 que permite carregar nas costas um baú ou barril com tudo o que tem dentro.
+Um plugin para Paper 1.21.4 que permite carregar nas costas um baú, barril ou caixa de shulker com tudo o que tem dentro. Ele também traz versões maiores deles e do baú do fim.
 
 É a minha versão do data pack [Chestpack Backpacks](https://modrinth.com/datapack/chestpack-backpacks) 1.5, de **RedSyven**, reescrita como plugin para poder respeitar outros plugins. Não é oficial: relate problemas dela aqui, e não ao autor original.
 
 ## O que ele faz
 
-- Bata em um baú, baú com armadilha ou barril com a mochila vazia para pegá-lo.
+- Bata em um baú, baú com armadilha, barril, caixa de shulker ou baú do fim com a mochila vazia para pegá-lo. Ele vai direto para a mão secundária, que são as costas. O que estava ali passa para a mão principal.
 - Use a mochila cheia no chão para colocar o baú de volta, com os itens e o nome dele.
 - Na mão secundária, a mochila cheia dá 5 de armadura, 0,1 de resistência a empurrão e 3% de velocidade.
-- Carregar duas ou mais mochilas cheias deixa o jogador lento.
+- Cada jogador carrega no máximo uma mochila cheia, nas costas ou em qualquer lugar do inventário. Quem ainda tiver mais de uma, de uma versão antiga, fica lento.
 - De um baú duplo, só a metade em que você bateu é levada.
 
-## Baús maiores
+## Baús, barris, caixas de shulker e baús do fim maiores
 
-| Baú | Espaços | Material |
+| Tamanho | Espaços | Material |
 |---|---|---|
 | Ferro | 36 | 8 lingotes de ferro |
 | Ouro | 45 | 8 lingotes de ouro |
 | Diamante | 54, como um baú duplo | 8 diamantes |
 
-- **Na bancada:** cerque o baú anterior com 8 unidades do material. O de ferro começa com um baú normal.
-- **Com o baú já no chão:** agache e use 8 unidades do material nele. Os itens continuam dentro.
-- **Na mochila:** funcionam como o baú normal, com todos os itens.
-- **Funis, carrinhos com funil e comparadores** enxergam todos os espaços.
+- **Na bancada:** cerque o anterior com 8 unidades do material. O de ferro começa com o bloco normal.
+- **Com o bloco já no chão:** agache e use 8 unidades do material nele. Os itens continuam dentro.
+- **Na mochila:** funcionam como os normais, com todos os itens.
+- **Funis, carrinhos com funil e comparadores** enxergam todos os espaços, menos no baú do fim, como no jogo normal.
+- **Baús com armadilha** têm os seus próprios três tamanhos e continuam dando sinal de redstone.
 - Baús maiores não formam baú duplo.
+
+**Caixas de shulker** guardam os itens quando são quebradas, melhoradas na bancada ou tingidas, nas 17 cores. Elas continuam recusando outras caixas de shulker. Ejetores não colocam as maiores.
+
+**Baús do fim** mostram os mesmos itens em qualquer lugar, separados por jogador. O tamanho só define quantos espaços você alcança: ao abrir um de ferro, você vê os 36 primeiros dos seus 54. Os outros continuam guardados. Os maiores sempre soltam a si mesmos quando quebrados. Na mochila, o baú do fim não leva nada dentro, então perdê-lo não perde itens.
+
+## Sem inventário infinito
+
+- **Mochilas cheias** não entram em nenhum recipiente, trouxa ou funil. Baú sem mochila entra.
+- **Caixas de shulker com itens** impedem que o baú ou barril seja levado. Tire-as primeiro; as vazias podem ficar. No inventário, você continua levando quantas caixas couberem.
+- Mochilas guardadas em um recipiente antes desta regra podem ser tiradas, uma de cada vez.
 
 ## O que ele protege
 
@@ -47,18 +58,18 @@ Fora de terreno protegido, qualquer um pode levar um baú colocado por outro jog
 ## Instalação
 
 1. Faça um backup do mundo.
-2. Coloque o [`chestpack-fenix-1.2.2.jar`](dist/chestpack-fenix-1.2.2.jar) na pasta `plugins` do servidor.
+2. Coloque o [`chestpack-fenix-1.3.0.jar`](dist/chestpack-fenix-1.3.0.jar) na pasta `plugins` do servidor.
 3. Reinicie o servidor.
 
 Não use junto com o data pack original. O vane e o Lootin são opcionais.
 
-**Só funciona no Minecraft 1.21.4**, porque os baús maiores usam partes internas do servidor. Enquanto o plugin estiver fora, não quebre nem mova um baú maior: o que passa dos 27 primeiros espaços fica guardado, mas se perde junto com o baú.
+**Só funciona no Minecraft 1.21.4**, porque os blocos maiores usam partes internas do servidor. Enquanto o plugin estiver fora, não quebre nem mova um deles: o que passa dos 27 primeiros espaços fica guardado, mas se perde junto com o bloco. Os espaços extras do baú do fim ficam salvos com o jogador e voltam com o plugin.
 
 ## Texturas
 
 Ao entrar, cada jogador recebe a oferta do pacote de texturas original, vindo da página do autor no Modrinth. Quem recusar ainda joga, mas vê a mochila sem textura. O link e a opção `required` ficam em `plugins/ChestpackFenix/config.yml`.
 
-Os baús maiores têm um segundo pacote, o [`chestpack-fenix-textures-1.0.1.zip`](dist/chestpack-fenix-textures-1.0.1.zip), também oferecido ao entrar. Quem recusar vê baús normais. A opção é `larger-chests-resource-pack`.
+Os blocos maiores têm um segundo pacote, o [`chestpack-fenix-textures-1.1.0.zip`](dist/chestpack-fenix-textures-1.1.0.zip), também oferecido ao entrar. Quem recusar vê os normais. A opção é `larger-chests-resource-pack`.
 
 Para oferecer também outros pacotes, como os que os data packs precisam, adicione-os em `extra-resource-packs`, no mesmo arquivo.
 
@@ -74,7 +85,14 @@ Você precisa do JDK 21, da pasta de um servidor Paper 1.21.4 (build 232) que j�
 
 ## Situação dos testes
 
-Testado em um servidor Paper 1.21.4 separado, com vane 1.17.3, Lootin 14.0.2 e um jogador simulado: baús de tesouro, terrenos protegidos, colocação recusada, baús duplos, uso repetido, sobrecarga e fornalha. Os baús maiores passaram por fabricação, melhoria, transporte repetido, recarga do mapa, reinício do servidor, quebra, explosão, funis e carrinho com funil, sem perder nem duplicar itens. A tampa foi medida e se move junto com a do baú normal. Ainda não testado: a aparência dos baús maiores em um jogo de verdade, montagem na bancada, pausa depois de comer, receitas, burros, ejetores e as texturas em um jogo de verdade.
+Testado em um servidor Paper 1.21.4 separado, com vane 1.17.3, Lootin 14.0.2 e um jogador simulado.
+
+- **Mochila:** baús de tesouro, terrenos protegidos, colocação recusada, baús duplos e uso repetido. O limite de uma mochila cheia foi testado com cliques, arrastar, teclas numéricas, funis, trouxas, itens do chão e suportes de armadura.
+- **Baús, baús com armadilha, barris e caixas de shulker maiores:** fabricação, melhoria, transporte, quebra, explosão, funis e comparadores, sem perder nem duplicar itens. A recarga do mapa foi testada com baús, baús com armadilha e barris, e o reinício do servidor com baús, barris e caixas de shulker. As caixas de shulker também passaram por pistão, tingimento e lavagem.
+- **Baús do fim maiores:** itens iguais entre os tamanhos, espaços escondidos, morte e reinício do servidor.
+- **Itens feitos na versão 1.2.2** continuam servindo nas receitas e mantêm o conteúdo.
+
+Ainda não testado: dois jogadores no mesmo baú do fim, fabricador, burros, ejetores, pausa depois de comer e a aparência dos blocos novos em um jogo de verdade.
 
 ## Licença
 
