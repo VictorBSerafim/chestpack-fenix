@@ -2,6 +2,9 @@ package fenix.chestpack;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -64,6 +67,16 @@ final class TierChestRaft extends ChestRaft implements BoatChest.Owner {
         } else {
             super.destroy(level, normalItem);
         }
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity tracker) {
+        return BoatChest.isLarger(chest) ? chest.createPacketWithoutChest(tracker) : super.getAddEntityPacket(tracker);
+    }
+
+    @Override
+    protected float getSinglePassengerXOffset() {
+        return BoatChest.isLarger(chest) ? 0 : super.getSinglePassengerXOffset();
     }
 
     @Override

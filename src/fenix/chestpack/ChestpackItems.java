@@ -206,7 +206,14 @@ final class ChestpackItems {
         return createModel(kind.partId(tier, part));
     }
 
-    ItemStack createModel(String id) {
+    /** Looks like the item. Without the resource pack it is a normal chest, because the boat itself has none. */
+    ItemStack createBoatChest(ChestTier tier) {
+        ItemStack item = new ItemStack(Material.CHEST);
+        item.editMeta(meta -> setCustomModel(meta, tier.id));
+        return item;
+    }
+
+    private static ItemStack createModel(String id) {
         ItemStack item = new ItemStack(Material.CHEST);
         item.editMeta(meta -> {
             meta.setItemModel(NamespacedKey.minecraft("air"));

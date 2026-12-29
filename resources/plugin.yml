@@ -1,5 +1,5 @@
 name: ChestpackFenix
-version: 1.4.0
+version: 1.4.1
 main: fenix.chestpack.ChestpackPlugin
 api-version: "1.21.4"
 softdepend: [vane-regions, Lootin]

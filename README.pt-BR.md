@@ -40,8 +40,8 @@ São os mesmos três tamanhos, com 36, 45 e 54 espaços.
 
 - **Botes e jangadas com baú, em todas as madeiras:** junte um bote com um baú maior, cerque um bote com baú com 8 do material, ou agache e use o material no bote. Os funis alcançam todos os espaços.
 - **Burros, mulas e lhamas:** use um baú maior em um animal domado, ou agache e use 8 do material em um que já tenha baú.
-  - Agache e use o animal para abrir o baú inteiro.
-  - Montado, aperte a tecla do inventário para ver a tela normal, com a sela ou o tapete e os primeiros espaços.
+  - Montado, aperte a tecla do inventário, ou agache e use o animal, para abrir o baú inteiro.
+  - Com o baú aberto, clique fora da janela para ver a tela normal, com a sela ou o tapete e os primeiros espaços.
   - O baú no animal continua com a aparência normal.
 
 ## Trouxas maiores
@@ -80,7 +80,7 @@ Fora de terreno protegido, qualquer um pode levar um baú colocado por outro jog
 ## Instalação
 
 1. Faça um backup do mundo.
-2. Coloque o [`chestpack-fenix-1.4.0.jar`](dist/chestpack-fenix-1.4.0.jar) na pasta `plugins` do servidor.
+2. Coloque o [`chestpack-fenix-1.4.1.jar`](dist/chestpack-fenix-1.4.1.jar) na pasta `plugins` do servidor.
 3. Reinicie o servidor.
 
 Não use junto com o data pack original. O vane e o Lootin são opcionais.

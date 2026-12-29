@@ -24,10 +24,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.AbstractHorseInventory;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
@@ -38,6 +43,8 @@ final class VehicleListener implements Listener {
     private final ChestpackItems items;
     /** Only those someone is looking into. */
     private final Map<UUID, AnimalStorage> openStorages = new HashMap<>();
+    /** Only set while that screen is being opened. */
+    private Player openingSaddleScreen;
 
     VehicleListener(Plugin plugin, ChestpackItems items) {
         this.plugin = plugin;
@@ -50,7 +57,10 @@ final class VehicleListener implements Listener {
         ItemStack held = player.getInventory().getItem(event.getHand());
         if (event.getRightClicked() instanceof ChestBoat boat) {
             BoatChest larger = TierBoats.of(boat);
-            if (larger != null && isPaying(player, held, larger.tier())) {
+            if (BoatChest.isLarger(larger) && event.getHand() == EquipmentSlot.OFF_HAND) {
+                // Clients see a boat without a chest, where sneaking does nothing, so they also try the other hand.
+                event.setCancelled(true);
+            } else if (larger != null && isPaying(player, held, larger.tier())) {
                 event.setCancelled(true);
                 ChestTier next = ChestTier.after(larger.tier()).orElseThrow();
                 if (Upgrade.pay(player, held, next)) {
@@ -72,6 +82,15 @@ final class VehicleListener implements Listener {
                     Upgrade.announce(player, animal.getLocation(), StorageKind.CHEST, next);
                 }
             }
+        }
+    }
+
+    /** For the same reason they also use what they hold, such as food or another boat. */
+    @EventHandler(priority = EventPriority.LOW)
+    public void onUseItem(PlayerInteractEvent event) {
+        if (event.getAction() == Action.RIGHT_CLICK_AIR
+            && event.getPlayer().getOpenInventory().getTopInventory().getHolder(false) instanceof ChestBoat) {
+            event.setCancelled(true);
         }
     }
 
@@ -103,14 +122,37 @@ final class VehicleListener implements Listener {
             SoundCategory.NEUTRAL, 1, 1);
     }
 
-    /** Riders still get the vanilla screen, which is where the saddle and the carpet are. */
+    /** Sneaking next to the animal, or with the inventory key while riding it. */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent event) {
         if (event.getInventory() instanceof AbstractHorseInventory && event.getInventory().getHolder() instanceof ChestedHorse animal
             && event.getPlayer() instanceof Player player && animal.isCarryingChest() && tierOf(animal) != null
-            && !animal.getPassengers().contains(player)) {
+            && !player.equals(openingSaddleScreen)) {
             event.setCancelled(true);
             Bukkit.getScheduler().runTask(plugin, () -> open(player, animal));
+        }
+    }
+
+    /** The vanilla screen is the only one with the saddle or the carpet. A click outside the chest with nothing on the cursor opens it. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onClickOutside(InventoryClickEvent event) {
+        if (event.getSlotType() == InventoryType.SlotType.OUTSIDE && event.getCursor().isEmpty()
+            && event.getView().getTopInventory().getHolder(false) instanceof ChestedHorse animal
+            && !(event.getView().getTopInventory() instanceof AbstractHorseInventory) && event.getWhoClicked() instanceof Player player) {
+            Bukkit.getScheduler().runTask(plugin, () -> openSaddleScreen(player, animal));
+        }
+    }
+
+    private void openSaddleScreen(Player player, ChestedHorse animal) {
+        // They may have closed the chest in the meantime.
+        if (!animal.isValid() || player.getOpenInventory().getTopInventory().getHolder(false) != animal) {
+            return;
+        }
+        openingSaddleScreen = player;
+        try {
+            handle(animal).openCustomInventoryScreen(((CraftPlayer) player).getHandle());
+        } finally {
+            openingSaddleScreen = null;
         }
     }
 

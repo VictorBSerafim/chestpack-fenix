@@ -40,8 +40,8 @@ They come in the same three sizes, with 36, 45 and 54 slots.
 
 - **Chest boats and rafts, in every wood:** craft a boat with a larger chest, surround a chest boat with 8 of the material, or sneak and use the material on the boat. Hoppers reach every slot.
 - **Donkeys, mules and llamas:** use a larger chest on a tamed one, or sneak and use 8 of the material on one that already has a chest.
-  - Sneak and use the animal to open the whole chest.
-  - Press the inventory key while riding to see the normal screen, with the saddle or carpet and the first slots.
+  - Press the inventory key while riding, or sneak and use the animal, to open the whole chest.
+  - With the chest open, click outside its window to see the normal screen, with the saddle or carpet and the first slots.
   - The chest on the animal keeps its normal look.
 
 ## Larger bundles
@@ -80,7 +80,7 @@ Outside protected land, anyone can take a container placed by another player.
 ## Installation
 
 1. Back up your world.
-2. Put [`chestpack-fenix-1.4.0.jar`](dist/chestpack-fenix-1.4.0.jar) in the server's `plugins` folder.
+2. Put [`chestpack-fenix-1.4.1.jar`](dist/chestpack-fenix-1.4.1.jar) in the server's `plugins` folder.
 3. Restart the server.
 
 Don't use it together with the original data pack. vane and Lootin are optional.

@@ -1,15 +1,28 @@
 package fenix.chestpack;
 
 import com.google.common.collect.ImmutableList;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ChunkMap;
+import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractChestBoat;
@@ -27,6 +40,10 @@ import org.bukkit.plugin.Plugin;
 /**
  * What {@link TierChestBoat} and {@link TierChestRaft} have in common. Without a tier they are exactly the vanilla ones.
  * The textured chest rides along as an extra passenger, so it follows the boat smoothly, and it never takes the seat.
+ *
+ * <p>Clients draw a wooden chest in every chest boat, and it would show through ours whenever the two are not perfectly
+ * aligned. So they are told that this is a boat without a chest. Only the person rowing gets the real one, because a
+ * client asks for the chest with the inventory key only when it rides a chest boat.
  */
 final class BoatChest {
     /** A chest boat or raft of ours. */
@@ -72,6 +89,50 @@ final class BoatChest {
         }
         data().set(items.tierKey(), PersistentDataType.STRING, next.id);
         removeModel();
+        showWithoutChest();
+    }
+
+    /** For those who already saw it as a normal chest boat. */
+    private void showWithoutChest() {
+        ChunkMap.TrackedEntity tracked = boat.moonrise$getTrackedEntity();
+        if (tracked != null) {
+            for (ServerPlayerConnection viewer : List.copyOf(tracked.seenBy)) {
+                showTo(viewer.getPlayer(), false);
+            }
+        }
+    }
+
+    /** Clients can't change the type of an entity, so they get it again. In one bundle, no frame is drawn without it. */
+    void showTo(ServerPlayer viewer, boolean withWoodenChest) {
+        ChunkMap.TrackedEntity tracked = boat.moonrise$getTrackedEntity();
+        if (tracked == null || boat.isRemoved() || !tracked.seenBy.contains(viewer.connection)) {
+            return;
+        }
+        List<Packet<? super ClientGamePacketListener>> packets = new ArrayList<>();
+        packets.add(new ClientboundRemoveEntitiesPacket(boat.getId()));
+        tracked.serverEntity.sendPairingData(viewer, packet ->
+            packets.add(withWoodenChest && packet instanceof ClientboundAddEntityPacket ? createPacketForRower() : packet));
+        viewer.connection.send(new ClientboundBundlePacket(packets));
+    }
+
+    /** Where the tracker says the boat is, since its next movements are relative to that. */
+    Packet<ClientGamePacketListener> createPacketWithoutChest(ServerEntity tracker) {
+        return createPacket(typeWithoutChest(), tracker.getPositionBase(), tracker.getLastSentYRot(), tracker.getLastSentMovement());
+    }
+
+    /** Their client is the one that moves the boat, so it must not be sent back to an older place. */
+    private Packet<ClientGamePacketListener> createPacketForRower() {
+        return createPacket(boat.getType(), boat.position(), boat.getYRot(), boat.getDeltaMovement());
+    }
+
+    private ClientboundAddEntityPacket createPacket(EntityType<?> type, Vec3 position, float yaw, Vec3 movement) {
+        return new ClientboundAddEntityPacket(boat.getId(), boat.getUUID(), position.x, position.y, position.z,
+            boat.getXRot(), yaw, type, 0, movement, 0);
+    }
+
+    private EntityType<?> typeWithoutChest() {
+        ResourceLocation id = EntityType.getKey(boat.getType());
+        return BuiltInRegistries.ENTITY_TYPE.getValue(id.withPath(path -> path.replace("_chest_", "_")));
     }
 
     private CraftPersistentDataContainer data() {
@@ -121,7 +182,7 @@ final class BoatChest {
     void tick() {
         if (tier != null && !boat.isRemoved()) {
             if (model == null) {
-                model = new BoatModel(boat, tier, plugin, items);
+                model = new BoatModel(boat, this, plugin, items);
             }
             model.update();
         }
