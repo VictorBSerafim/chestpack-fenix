@@ -1,6 +1,7 @@
 package fenix.chestpack;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -11,6 +12,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.item.component.CustomData;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -185,9 +189,9 @@ final class ChestpackItems {
         return (CraftPersistentDataContainer) block.getPersistentDataContainer();
     }
 
-    /** Shulker boxes and other items that hold items themselves. */
+    /** Shulker boxes, larger bundles and other items that hold items themselves. A normal bundle never holds more than its slot could. */
     static boolean holdsItems(ItemStack item) {
-        return item != null && item.getItemMeta() instanceof BlockStateMeta meta && meta.hasBlockState()
+        return TierBundles.isLargerWithItems(item) || item != null && item.getItemMeta() instanceof BlockStateMeta meta && meta.hasBlockState()
             && meta.getBlockState() instanceof Container box
             && (!box.getSnapshotInventory().isEmpty() || ExtraItems.isPresent(dataOf(box)));
     }
@@ -199,10 +203,14 @@ final class ChestpackItems {
 
     /** Shown by the model over a placed block. Without the resource pack it is invisible, which leaves the normal block. */
     ItemStack createModelPart(StorageKind kind, ChestTier tier, String part) {
+        return createModel(kind.partId(tier, part));
+    }
+
+    ItemStack createModel(String id) {
         ItemStack item = new ItemStack(Material.CHEST);
         item.editMeta(meta -> {
             meta.setItemModel(NamespacedKey.minecraft("air"));
-            setCustomModel(meta, kind.partId(tier, part));
+            setCustomModel(meta, id);
         });
         return item;
     }
@@ -229,7 +237,38 @@ final class ChestpackItems {
         return Optional.ofNullable(block.getPersistentDataContainer().get(tierKey, PersistentDataType.STRING)).flatMap(ChestTier::byId);
     }
 
-    /** Vanilla would treat these as ordinary blocks and lose their contents or their size. */
+NamespacedKey tierKey() {
+    return tierKey;
+}
+
+/** The boat reads its tier from the saved data the item carries. */
+ItemStack createTierBoat(Material boat, ChestTier tier) {
+    net.minecraft.world.item.ItemStack item = CraftItemStack.asNMSCopy(new ItemStack(boat));
+    CompoundTag values = new CompoundTag();
+    values.putString(TierBlock.TIER_KEY, tier.id);
+    CompoundTag entity = new CompoundTag();
+    entity.putString("id", boat.getKey().toString());
+    entity.put("BukkitValues", values);
+    item.set(DataComponents.ENTITY_DATA, CustomData.of(entity));
+    ItemStack result = CraftItemStack.asBukkitCopy(item);
+    result.editMeta(meta -> {
+        meta.getPersistentDataContainer().set(tierKey, PersistentDataType.STRING, tier.id);
+        meta.itemName(Component.translatable(boat.translationKey()).append(Component.text(" (" + tier.displayName + ")")));
+        List<String> lines = new ArrayList<>(List.of("- " + tier.slots() + " espaços"));
+        ChestTier.after(tier).ifPresent(next -> lines.addAll(List.of(
+            "- Agachado, use " + ChestTier.UPGRADE_COST + " " + next.materialName, "   no bote para melhorá-lo.")));
+        meta.lore(grayLines(lines));
+        setCustomModel(meta, tier.id);
+    });
+    return result;
+}
+
+boolean isTierBoat(ItemStack item) {
+    return item != null && Tag.ITEMS_CHEST_BOATS.isTagged(item.getType())
+        && item.getPersistentDataContainer().has(tierKey, PersistentDataType.STRING);
+}
+
+/** Vanilla would treat these as ordinary blocks and lose their contents or their size. */
     boolean mustStayWhole(ItemStack item) {
         return isFull(item) || tierOf(item).isPresent();
     }
@@ -264,7 +303,7 @@ final class ChestpackItems {
         meta.lore(grayLines(List.of(lore)));
     }
 
-    private static List<Component> grayLines(List<String> lines) {
+    static List<Component> grayLines(List<String> lines) {
         return lines.stream()
             .<Component>map(line -> Component.text(line, LORE_COLOR).decoration(TextDecoration.ITALIC, false)).toList();
     }

@@ -22,7 +22,12 @@ final class ExtraItems {
     }
 
     static void load(CraftPersistentDataContainer data, NonNullList<ItemStack> items, HolderLookup.Provider registries) {
-        if (data.getTag(KEY) instanceof ListTag extraItems) {
+        load(data.getTag(KEY), items, registries);
+    }
+
+    /** The tag may be missing. */
+    static void load(Tag saved, NonNullList<ItemStack> items, HolderLookup.Provider registries) {
+        if (saved instanceof ListTag extraItems) {
             CompoundTag extra = new CompoundTag();
             extra.put(ITEMS, extraItems);
             ContainerHelper.loadAllItems(extra, items, registries);

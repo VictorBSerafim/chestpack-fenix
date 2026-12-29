@@ -2,6 +2,7 @@ package fenix.chestpack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -18,20 +19,34 @@ public final class ChestpackPlugin extends JavaPlugin {
     private static final String SUPPORTED_VERSION = "1.21.4";
 
     private ChestpackItems items;
+    private TierBoats tierBoats;
     private Burden burden;
     private NamespacedKey recipeKey;
     private TierChests tierChests;
     private final List<TexturePack> texturePacks = new ArrayList<>();
 
-    @Override
-    public void onEnable() {
+/** Worlds load between this and {@link #onEnable}, and their boats must already be ours. */
+@Override
+public void onLoad() {
+    if (Bukkit.getMinecraftVersion().equals(SUPPORTED_VERSION)) {
+        items = new ChestpackItems(this);
+        tierBoats = new TierBoats(this, items);
+        try {
+            tierBoats.install();
+        } catch (ReflectiveOperationException e) {
+            getLogger().log(Level.SEVERE, "Larger chest boats are not available", e);
+        }
+    }
+}
+
+@Override
+public void onEnable() {
         // The larger chests replace server internals. Running without them would lose what they hold when broken.
         if (!Bukkit.getMinecraftVersion().equals(SUPPORTED_VERSION)) {
             getLogger().severe("This plugin only works on Minecraft " + SUPPORTED_VERSION + ". Do not touch the larger chests until it is back.");
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
-        items = new ChestpackItems(this);
         burden = new Burden(this, items);
         RegionAccess regions = Bukkit.getPluginManager().isPluginEnabled("vane-regions")
             ? new VaneRegionAccess() : RegionAccess.UNRESTRICTED;
@@ -59,6 +74,8 @@ public final class ChestpackPlugin extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new ChestpackListener(this, items, regions), this);
         Bukkit.getPluginManager().registerEvents(new ContentGuard(items), this);
         Bukkit.getPluginManager().registerEvents(new CarryLimit(items), this);
+        Bukkit.getPluginManager().registerEvents(new BundleListener(this, items), this);
+        Bukkit.getPluginManager().registerEvents(new VehicleListener(this, items), this);
         Bukkit.getScheduler().runTaskTimer(this, burden::update, BURDEN_CHECK_TICKS, BURDEN_CHECK_TICKS);
 
         tierChests = new TierChests(items);
@@ -76,6 +93,11 @@ public final class ChestpackPlugin extends JavaPlugin {
             return;
         }
         tierChests.detachAll();
+        try {
+            tierBoats.uninstall();
+        } catch (ReflectiveOperationException e) {
+            getLogger().log(Level.SEVERE, "The chest boats could not be handed back to the server", e);
+        }
         TierRecipes.unregister(this);
         Bukkit.getOnlinePlayers().forEach(burden::clear);
         Bukkit.removeRecipe(recipeKey);

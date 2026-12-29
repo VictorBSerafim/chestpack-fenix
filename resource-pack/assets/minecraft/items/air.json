@@ -212,6 +212,27 @@
           "type": "minecraft:model",
           "model": "chestpackfenix:block/diamond_trapped_chest_lid"
         }
+      },
+      {
+        "when": "iron_boat_chest",
+        "model": {
+          "type": "minecraft:model",
+          "model": "chestpackfenix:block/iron_boat_chest"
+        }
+      },
+      {
+        "when": "gold_boat_chest",
+        "model": {
+          "type": "minecraft:model",
+          "model": "chestpackfenix:block/gold_boat_chest"
+        }
+      },
+      {
+        "when": "diamond_boat_chest",
+        "model": {
+          "type": "minecraft:model",
+          "model": "chestpackfenix:block/diamond_boat_chest"
+        }
       }
     ],
     "fallback": {

@@ -8,7 +8,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.MenuType;
 import org.bukkit.Material;
 
-/** Sizes of the larger chests, barrels and ender chests, from smallest to largest. The ids are saved in the world and used by the resource pack. */
+/** Sizes of the larger storages, from smallest to largest. The ids are saved in the world and used by the resource pack. */
 enum ChestTier {
     IRON("iron", 4, "ferro", Material.IRON_INGOT, "lingotes de ferro"),
     GOLD("gold", 5, "ouro", Material.GOLD_INGOT, "lingotes de ouro"),
@@ -33,6 +33,11 @@ enum ChestTier {
 
     int slots() {
         return rows * SLOTS_PER_ROW;
+    }
+
+    /** A normal bundle holds one. */
+    int bundlePacks() {
+        return ordinal() + 2;
     }
 
     AbstractContainerMenu createMenu(int syncId, Inventory playerInventory, Container container) {

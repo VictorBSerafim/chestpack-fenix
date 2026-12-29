@@ -4,12 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
 import org.bukkit.Material;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.Tag;
 import org.bukkit.block.Block;
 import org.bukkit.block.Container;
@@ -106,16 +102,9 @@ final class TierListener implements Listener {
             ChestpackListener.refuse(player, "Este baú é de todos: baús de tesouro não podem ser melhorados.");
         } else if (!regions.mayTake(player, block)) {
             ChestpackListener.refuse(player, "Terreno protegido: você não pode melhorar " + kind.thisNoun() + ".");
-        } else if (player.getGameMode() != GameMode.CREATIVE && payment.getAmount() < ChestTier.UPGRADE_COST) {
-            ChestpackListener.refuse(player, "Você precisa de " + ChestTier.UPGRADE_COST + " " + tier.materialName + " na mão.");
-        } else {
-            if (player.getGameMode() != GameMode.CREATIVE) {
-                payment.subtract(ChestTier.UPGRADE_COST);
-            }
+        } else if (Upgrade.pay(player, payment, tier)) {
             chests.upgrade(block, tier);
-            block.getWorld().playSound(block.getLocation().toCenterLocation(),
-                Sound.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 1, 1);
-            player.sendActionBar(Component.text(kind.nameOf(tier) + ": " + tier.slots() + " espaços", NamedTextColor.GREEN));
+            Upgrade.announce(player, block.getLocation().toCenterLocation(), kind, tier);
         }
     }
 

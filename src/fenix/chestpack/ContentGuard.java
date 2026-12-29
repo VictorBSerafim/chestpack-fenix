@@ -4,14 +4,12 @@ import java.util.Arrays;
 import org.bukkit.Tag;
 import org.bukkit.block.Container;
 import org.bukkit.block.Dispenser;
-import org.bukkit.entity.ChestedHorse;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockDispenseEvent;
 import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.event.inventory.FurnaceBurnEvent;
 import org.bukkit.event.inventory.PrepareItemCraftEvent;
-import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 
 /** Full backpacks and larger chests are still chest items: vanilla uses that consume a chest would waste them. */
@@ -46,7 +44,7 @@ final class ContentGuard implements Listener {
 
     @EventHandler
     public void onBurn(FurnaceBurnEvent event) {
-        if (items.mustStayWhole(event.getFuel())) {
+        if (items.mustStayWhole(event.getFuel()) || items.isTierBoat(event.getFuel())) {
             event.setCancelled(true);
         }
     }
@@ -54,14 +52,6 @@ final class ContentGuard implements Listener {
     @EventHandler
     public void onDispense(BlockDispenseEvent event) {
         if (items.mustStayWhole(event.getItem()) && event.getBlock().getState(false) instanceof Dispenser) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler
-    public void onEntityUse(PlayerInteractEntityEvent event) {
-        if (event.getRightClicked() instanceof ChestedHorse
-            && items.mustStayWhole(event.getPlayer().getInventory().getItem(event.getHand()))) {
             event.setCancelled(true);
         }
     }

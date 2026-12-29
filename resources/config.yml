@@ -11,8 +11,8 @@ resource-pack:
 # Texturas dos baús, barris, shulkers e baús do fim de ferro, ouro e diamante. Sem elas, eles parecem os normais.
 larger-chests-resource-pack:
   enabled: true
-  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.1.0.zip"
-  sha1: "52d147f63c173cd5f2329b87fcf2ea2aaeafefa2"
+  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.2.0.zip"
+  sha1: "0195f3bb173b21de5259c6374c8d8a3bb6039ffa"
   prompt: "Texturas dos baús maiores deste servidor."
   required: false
 

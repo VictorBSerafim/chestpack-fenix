@@ -96,7 +96,7 @@ final class ShulkerListener implements Listener {
     }
 
     private static Optional<ChestTier> tierMadeBy(Recipe recipe) {
-        return recipe instanceof Keyed keyed ? TierRecipes.shulkerTier(keyed.getKey()) : Optional.empty();
+        return recipe instanceof Keyed keyed ? TierRecipes.tierMadeBy(keyed.getKey(), StorageKind.SHULKER_BOX.id) : Optional.empty();
     }
 
     /** The recipe accepts any shulker box, because its contents make every one of them different. */

@@ -72,13 +72,13 @@ final class ChestpackListener implements Listener {
         } else if (block.getState(false) instanceof Container container && holds(container, items::isFull)) {
             refuse(player, "Tire primeiro a mochila cheia que está aí dentro.");
         } else if (block.getState(false) instanceof Container container && holds(container, ChestpackItems::holdsItems)) {
-            refuse(player, "Tire primeiro as shulkers com itens. Vazias podem ir.");
+            refuse(player, "Tire primeiro as shulkers e as trouxas maiores com itens. Vazias podem ir.");
         } else {
             pickUp(player, block);
         }
     }
 
-    /** A backpack full of full shulker boxes would be endless room, like the backpacks in {@link CarryLimit}. */
+    /** A backpack full of full shulker boxes or larger bundles would be endless room, like the backpacks in {@link CarryLimit}. */
     private static boolean holds(Container container, Predicate<ItemStack> unwanted) {
         Inventory inventory = container instanceof org.bukkit.block.Chest chest ? chest.getBlockInventory() : container.getInventory();
         return Arrays.stream(inventory.getContents()).anyMatch(unwanted);

@@ -1,6 +1,6 @@
 package fenix.chestpack;
 
-import org.bukkit.Tag;
+import org.bukkit.block.ShulkerBox;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -20,11 +20,12 @@ import org.bukkit.inventory.PlayerInventory;
 
 /**
  * Full backpacks hold items, so storing them in one another would give endless room. They never go into a container,
- * like shulker boxes in vanilla, and each player carries one at most. Those stored before this rule can still be taken out.
+ * like shulker boxes in vanilla, and each player carries one at most. Larger bundles with items stay out of shulker boxes. Those stored before this rule can still be taken out.
  */
 final class CarryLimit implements Listener {
     static final int MAX_CARRIED = 1;
     static final String LIMIT_MESSAGE = "Você já carrega uma mochila cheia. Só dá para levar uma.";
+    static final String BUNDLE_MESSAGE = "Trouxa maior com itens não entra em shulker. Vazia pode ir.";
     private static final String STORAGE_MESSAGE = "Mochila cheia não pode ser guardada: coloque o baú no chão.";
 
     private final ChestpackItems items;
@@ -43,26 +44,31 @@ final class CarryLimit implements Listener {
             return;
         }
         ItemStack current = event.getCurrentItem();
-        if (isBundling(event.getCursor(), current) || isStoring(event, player.getInventory())) {
+        ItemStack stored = storedBy(event, player.getInventory());
+        if (isBundling(event.getCursor(), current) || items.isFull(stored)) {
             event.setCancelled(true);
             ChestpackListener.refuse(player, STORAGE_MESSAGE);
+        } else if (isShulkerBox(event.getView().getTopInventory()) && TierBundles.isLargerWithItems(stored)) {
+            event.setCancelled(true);
+            ChestpackListener.refuse(player, BUNDLE_MESSAGE);
         } else if (isInStorage(event) && items.isFull(current) && !isDropping(event.getAction()) && isAtLimit(player)) {
             event.setCancelled(true);
             ChestpackListener.refuse(player, LIMIT_MESSAGE);
         }
     }
 
-    private boolean isStoring(InventoryClickEvent event, PlayerInventory own) {
+    /** What this click would put into the open container. */
+    private static ItemStack storedBy(InventoryClickEvent event, PlayerInventory own) {
         if (!isStorage(event.getView().getTopInventory())) {
-            return false;
+            return null;
         }
         if (!isInStorage(event)) {
-            return event.isShiftClick() && items.isFull(event.getCurrentItem());
+            return event.isShiftClick() ? event.getCurrentItem() : null;
         }
         return switch (event.getClick()) {
-            case NUMBER_KEY -> items.isFull(own.getItem(event.getHotbarButton()));
-            case SWAP_OFFHAND -> items.isFull(own.getItemInOffHand());
-            default -> items.isFull(event.getCursor());
+            case NUMBER_KEY -> own.getItem(event.getHotbarButton());
+            case SWAP_OFFHAND -> own.getItemInOffHand();
+            default -> event.getCursor();
         };
     }
 
@@ -76,12 +82,12 @@ final class CarryLimit implements Listener {
         return top.getType() != InventoryType.CRAFTING && top.getType() != InventoryType.CREATIVE;
     }
 
-    private boolean isBundling(ItemStack cursor, ItemStack current) {
-        return items.isFull(cursor) && isBundle(current) || isBundle(cursor) && items.isFull(current);
+    static boolean isShulkerBox(Inventory inventory) {
+        return inventory.getType() == InventoryType.SHULKER_BOX || inventory.getHolder(false) instanceof ShulkerBox;
     }
 
-    private static boolean isBundle(ItemStack item) {
-        return item != null && Tag.ITEMS_BUNDLES.isTagged(item.getType());
+    private boolean isBundling(ItemStack cursor, ItemStack current) {
+        return items.isFull(cursor) && TierBundles.isBundle(current) || TierBundles.isBundle(cursor) && items.isFull(current);
     }
 
     private static boolean isDropping(InventoryAction action) {
@@ -91,17 +97,24 @@ final class CarryLimit implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDrag(InventoryDragEvent event) {
         Inventory top = event.getView().getTopInventory();
-        if (event.getWhoClicked() instanceof Player player && items.isFull(event.getOldCursor()) && isStorage(top)
-            && event.getRawSlots().stream().anyMatch(slot -> slot < top.getSize())) {
+        if (!(event.getWhoClicked() instanceof Player player) || !isStorage(top)
+            || event.getRawSlots().stream().noneMatch(slot -> slot < top.getSize())) {
+            return;
+        }
+        if (items.isFull(event.getOldCursor())) {
             event.setCancelled(true);
             ChestpackListener.refuse(player, STORAGE_MESSAGE);
+        } else if (isShulkerBox(top) && TierBundles.isLargerWithItems(event.getOldCursor())) {
+            event.setCancelled(true);
+            ChestpackListener.refuse(player, BUNDLE_MESSAGE);
         }
     }
 
     /** Hoppers, hopper minecarts and droppers. */
     @EventHandler(ignoreCancelled = true)
     public void onMove(InventoryMoveItemEvent event) {
-        if (items.isFull(event.getItem())) {
+        if (items.isFull(event.getItem())
+            || TierBundles.isLargerWithItems(event.getItem()) && isShulkerBox(event.getDestination())) {
             event.setCancelled(true);
         }
     }

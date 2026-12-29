@@ -11,6 +11,7 @@ Backpack model, straps and icon: Chestpack Backpacks, by RedSyven (MIT, see LICE
   https://modrinth.com/datapack/chestpack-backpacks
 
 Barrel, ender chest and shulker box textures: made for this plugin, with metal trim over the normal Minecraft textures (Mojang)
+  The chest on boats and the bundle buckles are made for this plugin, over the normal Minecraft icons.
   The ender chest trim comes from the Iron Chests textures above.
   The larger trapped chests are the Iron Chests textures above with a red latch.
   textures/block and textures/item files with barrel, ender_chest or shulker_box in the name, and textures/entity/chest/*_ender.png.
