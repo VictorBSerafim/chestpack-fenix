@@ -7,6 +7,7 @@ import org.bukkit.entity.Camel;
 import org.bukkit.entity.ChestedHorse;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Horse;
+import org.bukkit.entity.Llama;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -33,6 +34,11 @@ final class AnimalChest {
 
     static boolean isOnlyOurs(Entity entity) {
         return entity instanceof Horse || entity instanceof Camel;
+    }
+
+    /** On llamas, clients always draw a normal one. */
+    boolean hasModel(AbstractHorse animal) {
+        return isOurs(animal) && !(animal instanceof Llama);
     }
 
     boolean isPresent(AbstractHorse animal) {

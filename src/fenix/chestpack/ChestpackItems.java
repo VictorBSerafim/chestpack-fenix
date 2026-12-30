@@ -214,7 +214,7 @@ final class ChestpackItems {
         return item;
     }
 
-    /** Hangs on both sides of a horse or camel. The tier is null for a normal chest. */
+    /** Hangs on both sides of an animal. The tier is null for a normal chest. */
     ItemStack createAnimalChest(EntityType animal, ChestTier tier) {
         return createModel(animal.getKey().getKey() + "_" + (tier == null ? "normal" : tier.id));
     }

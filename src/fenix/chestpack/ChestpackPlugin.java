@@ -55,7 +55,7 @@ public void onEnable() {
 
         saveDefaultConfig();
         addTexturePack(getConfig().getConfigurationSection("resource-pack"));
-        addTexturePack(getConfig().getConfigurationSection("larger-chests-resource-pack"));
+        TexturePack largerChestPack = addTexturePack(getConfig().getConfigurationSection("larger-chests-resource-pack"));
         ConfigurationSection extraPacks = getConfig().getConfigurationSection("extra-resource-packs");
         if (extraPacks != null) {
             extraPacks.getKeys(false).forEach(name -> addTexturePack(extraPacks.getConfigurationSection(name)));
@@ -78,7 +78,7 @@ public void onEnable() {
         Bukkit.getPluginManager().registerEvents(new BundleListener(this, items), this);
         Bukkit.getPluginManager().registerEvents(new VehicleListener(), this);
         AnimalChest animalChests = new AnimalChest(items);
-        animalModels = new AnimalChestModels(animalChests, items);
+        animalModels = new AnimalChestModels(animalChests, items, largerChestPack == null ? null : largerChestPack.id());
         Bukkit.getPluginManager().registerEvents(animalModels, this);
         Bukkit.getPluginManager().registerEvents(new AnimalListener(this, items, animalChests, animalModels), this);
         animalModels.showAll();
@@ -110,14 +110,18 @@ public void onEnable() {
         Bukkit.removeRecipe(recipeKey);
     }
 
-    private void addTexturePack(ConfigurationSection config) {
+    /** Null if it is turned off or not valid. */
+    private TexturePack addTexturePack(ConfigurationSection config) {
         if (config == null || !config.getBoolean("enabled")) {
-            return;
+            return null;
         }
         try {
-            texturePacks.add(TexturePack.from(config));
+            TexturePack pack = TexturePack.from(config);
+            texturePacks.add(pack);
+            return pack;
         } catch (IllegalArgumentException e) {
             getLogger().severe(config.getCurrentPath() + " ignored, check config.yml: " + e.getMessage());
+            return null;
         }
     }
 

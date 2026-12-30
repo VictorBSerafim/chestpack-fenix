@@ -42,7 +42,7 @@ They come in the same three sizes, with 36, 45 and 54 slots.
 - **Donkeys, mules and llamas:** use a larger chest on a tamed one, or sneak and use 8 of the material on one that already has a chest.
   - Press the inventory key while riding, or sneak and use the animal, to open the whole chest.
   - With the chest open, click outside its window to see the normal screen, which has only the saddle or carpet.
-  - The chest on the animal keeps its normal look.
+  - On donkeys and mules the chest shows its size. On llamas it keeps its normal look.
 - **Horses and camels:** use a normal or a larger chest on a tamed adult with nobody on it. A normal chest gives 15 slots, like on a donkey, in the same screen as the saddle. The larger ones, the upgrades and the keys work as above.
   - The chests hang on both sides and show their size. On a camel they leave both seats free.
   - Like on a donkey, a chest only comes off when the animal dies. It drops the chest and everything inside.
@@ -83,7 +83,7 @@ Outside protected land, anyone can take a container placed by another player.
 ## Installation
 
 1. Back up your world.
-2. Put [`chestpack-fenix-1.5.0.jar`](dist/chestpack-fenix-1.5.0.jar) in the server's `plugins` folder.
+2. Put [`chestpack-fenix-1.6.0.jar`](dist/chestpack-fenix-1.6.0.jar) in the server's `plugins` folder.
 3. Restart the server.
 
 Don't use it together with the original data pack. vane and Lootin are optional.
@@ -94,7 +94,7 @@ Don't use it together with the original data pack. vane and Lootin are optional.
 
 Players are offered the original resource pack when they join, from the author's Modrinth page. Whoever refuses can still play, but sees the backpack without its texture. The link and the `required` option are in `plugins/ChestpackFenix/config.yml`.
 
-The larger blocks have a second pack, [`chestpack-fenix-textures-1.3.0.zip`](dist/chestpack-fenix-textures-1.3.0.zip), also offered on join. Whoever refuses it sees the normal ones, and no chest on horses and camels. The option is `larger-chests-resource-pack`.
+The larger blocks have a second pack, [`chestpack-fenix-textures-1.4.0.zip`](dist/chestpack-fenix-textures-1.4.0.zip), also offered on join. Whoever refuses it sees the normal ones, and no chest on horses and camels. The option is `larger-chests-resource-pack`.
 
 To offer other packs too, such as the ones data packs need, add them under `extra-resource-packs` in the same file.
 
@@ -117,11 +117,12 @@ Tested on a separate Paper 1.21.4 server with vane 1.17.3, Lootin 14.0.2 and a s
 - **Larger ender chests:** sharing between sizes, hidden slots, death and a server restart.
 - **Boats:** all 30 crafted boats, placing, rowing, opening, upgrading, breaking, explosions, hoppers, dispensers, another dimension and a server restart.
 - **Donkeys, mules, llamas and trader llamas:** equipping, opening, upgrading and death. A server restart was tested with a donkey.
+- **The look on donkeys and mules:** what the server tells the game client with and without the textures, when equipping, upgrading, riding, going away and coming back, and after a restart.
 - **Horses and camels:** equipping, both screens, upgrading, riding, death, going away and coming back, and a server restart. Where the chests appear was calculated from the code of the game client.
 - **Bundles:** every click, mixed items, dyeing, the shulker box rule, throwing the items out and a server restart.
 - **Items made with version 1.2.2** still work in recipes and keep their contents.
 
-Not tested yet: two players at the same ender chest, boat or animal, crafter blocks, the pause after eating, and the look of the bundles and of the chests on horses and camels in a real game client.
+Not tested yet: two players at the same ender chest, boat or animal, crafter blocks, the pause after eating, and the look of the bundles and of the chests on donkeys and mules in a real game client.
 
 ## License
 

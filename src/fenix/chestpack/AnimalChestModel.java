@@ -2,10 +2,12 @@ package fenix.chestpack;
 
 import com.mojang.datafixers.util.Pair;
 import io.netty.buffer.Unpooled;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -17,6 +19,8 @@ import net.minecraft.network.protocol.game.ClientboundRotateHeadPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.Mth;
@@ -24,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.Vec3;
@@ -31,12 +36,15 @@ import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * The visible chest of a horse or camel: the hat of an invisible armor stand that only exists on the clients, so the
+ * The visible chest of an animal: the hat of an invisible armor stand that only exists on the clients, so the
  * animal has no extra passenger for the server or for other plugins.
  *
  * <p>While someone rides, clients are told that the stand rides too. They turn a riding armor stand together with the
  * animal, without waiting for the server. While nobody does, the stand only follows, because clients would hide the
  * animal's name and refuse some clicks if it had a passenger. The resource pack moves the hat to the animal's sides.
+ *
+ * <p>Clients draw a wooden chest on donkeys and mules, in the same place. Those who have our textures are told that the
+ * animal has no chest. Only its look depends on that, because the server decides what the animal's screen shows.
  */
 final class AnimalChestModel {
     /** Where clients seat everyone but the first passenger of a camel. */
@@ -48,9 +56,14 @@ final class AnimalChestModel {
     private static final float TURN_STEP = 1;
     private static final double MOVE_STEP_SQUARED = 1.0E-6;
 
+    private static final EntityDataAccessor<Boolean> WOODEN_CHEST = findWoodenChest();
+
     private final AbstractHorse animal;
     private final ArmorStand stand;
     private final Set<ServerPlayerConnection> viewers = new HashSet<>();
+    private final Set<UUID> playersWithTextures;
+    /** Those who were told that a donkey or mule has no chest. */
+    private final Set<ServerPlayerConnection> withoutWoodenChest = new HashSet<>();
     private net.minecraft.world.item.ItemStack item = net.minecraft.world.item.ItemStack.EMPTY;
     private List<Entity> riders = List.of();
     private int seatRepeats;
@@ -58,8 +71,10 @@ final class AnimalChestModel {
     private float sentTurn;
     private float sentHeadTurn;
 
-    AnimalChestModel(AbstractHorse animal) {
+    /** The set keeps changing as players load the textures. */
+    AnimalChestModel(AbstractHorse animal, Set<UUID> playersWithTextures) {
         this.animal = animal;
+        this.playersWithTextures = playersWithTextures;
         stand = new ArmorStand(animal.level(), animal.getX(), animal.getY(), animal.getZ());
         stand.setInvisible(true);
         stand.setMarker(true);
@@ -73,6 +88,19 @@ final class AnimalChestModel {
 
     void forget(ServerPlayerConnection viewer) {
         viewers.remove(viewer);
+        withoutWoodenChest.remove(viewer);
+    }
+
+    /** True if their client had been told that there is none. The next update tells it again. */
+    boolean showWoodenChestAgain(ServerPlayerConnection viewer) {
+        return withoutWoodenChest.remove(viewer);
+    }
+
+    /** Back to what the game shows without this plugin. */
+    void restore() {
+        remove();
+        withoutWoodenChest.forEach(viewer -> viewer.send(createWoodenChestPacket(true)));
+        withoutWoodenChest.clear();
     }
 
     void remove() {
@@ -92,6 +120,7 @@ final class AnimalChestModel {
         viewers.removeIf(viewer -> {
             boolean gone = !tracked.seenBy.contains(viewer);
             if (gone) {
+                withoutWoodenChest.remove(viewer);
                 viewer.send(createRemovalPacket());
             }
             return gone;
@@ -103,6 +132,18 @@ final class AnimalChestModel {
         for (ServerPlayerConnection viewer : tracked.seenBy) {
             if (viewers.add(viewer)) {
                 viewer.send(new ClientboundBundlePacket(createSpawnPackets()));
+            }
+        }
+        // A chest that was just put on is only sent in the next tick, and would undo this.
+        if (animal instanceof AbstractChestedHorse && !animal.getEntityData().isDirty()) {
+            hideWoodenChest(tracked.seenBy);
+        }
+    }
+
+    private void hideWoodenChest(Set<ServerPlayerConnection> everyone) {
+        for (ServerPlayerConnection viewer : everyone) {
+            if (playersWithTextures.contains(viewer.getPlayer().getUUID()) && withoutWoodenChest.add(viewer)) {
+                viewer.send(createWoodenChestPacket(false));
             }
         }
     }
@@ -161,6 +202,21 @@ final class AnimalChestModel {
 
     private Packet<ClientGamePacketListener> createItemPacket() {
         return new ClientboundSetEquipmentPacket(stand.getId(), List.of(Pair.of(EquipmentSlot.HEAD, item)));
+    }
+
+    private Packet<ClientGamePacketListener> createWoodenChestPacket(boolean visible) {
+        return new ClientboundSetEntityDataPacket(animal.getId(), List.of(SynchedEntityData.DataValue.create(WOODEN_CHEST, visible)));
+    }
+
+    @SuppressWarnings("unchecked")
+    private static EntityDataAccessor<Boolean> findWoodenChest() {
+        try {
+            Field field = AbstractChestedHorse.class.getDeclaredField("DATA_ID_CHEST");
+            field.setAccessible(true);
+            return (EntityDataAccessor<Boolean>) field.get(null);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("This is not the server version this plugin was made for", e);
+        }
     }
 
     private Packet<ClientGamePacketListener> createRemovalPacket() {

@@ -9,11 +9,11 @@ resource-pack:
   required: false
 
 # Texturas dos baús, barris, shulkers e baús do fim de ferro, ouro e diamante. Sem elas, eles parecem os normais.
-# Também mostram os baús em cavalos e camelos, que sem elas ficam invisíveis.
+# Também mostram os baús em cavalos e camelos, que sem elas ficam invisíveis, e o tamanho dos de burros e mulas.
 larger-chests-resource-pack:
   enabled: true
-  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.3.0.zip"
-  sha1: "b1f4447c5032b28acf2c239fb776d99ac2892d63"
+  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.4.0.zip"
+  sha1: "263a7172a5fa177d93477ac0e5bb25674caaec49"
   prompt: "Texturas dos baús maiores deste servidor."
   required: false
 
