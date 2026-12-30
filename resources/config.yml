@@ -8,13 +8,15 @@ resource-pack:
   # true: quem recusar é desconectado. false: quem recusar joga, mas vê a mochila sem textura.
   required: false
 
-# Texturas dos baús, barris, shulkers e baús do fim de ferro, ouro e diamante. Sem elas, eles parecem os normais.
+# Pacote único do servidor, com as texturas dos baús, barris, shulkers e baús do fim de ferro, ouro e diamante. Sem elas, eles parecem os normais.
 # Também mostram os baús em cavalos e camelos, que sem elas ficam invisíveis, e o tamanho dos de burros e mulas.
 larger-chests-resource-pack:
   enabled: true
-  url: "https://raw.githubusercontent.com/VictorBSerafim/chestpack-fenix/main/dist/chestpack-fenix-textures-1.4.0.zip"
-  sha1: "263a7172a5fa177d93477ac0e5bb25674caaec49"
-  prompt: "Texturas dos baús maiores deste servidor."
+  # Opcional, em qualquer pacote. Com um id fixo, outros plugins reconhecem o pacote e uma versão nova substitui a anterior.
+  id: "5b0c9f0e-7a1d-4c56-9e52-0f3e6a1fe101"
+  url: "https://raw.githubusercontent.com/VictorBSerafim/fenix-textures/main/dist/fenix-textures-1.0.0.zip"
+  sha1: "fbb5f6de1b8b43ba88d456aa682eeeff6fbb3071"
+  prompt: "Texturas deste servidor"
   required: false
 
 # Outros pacotes que o servidor deve oferecer junto, por exemplo os de data packs. O nome de cada um é livre.
