@@ -14,6 +14,11 @@ final class Upgrade {
     private Upgrade() {
     }
 
+    /** Sneaking with the material of the next size in the hand. The current tier is null for a normal chest. */
+    static boolean isPaying(Player player, ItemStack held, ChestTier current) {
+        return player.isSneaking() && ChestTier.after(current).filter(next -> next.material == held.getType()).isPresent();
+    }
+
     /** Takes the material, or tells the player how much is missing. */
     static boolean pay(Player player, ItemStack payment, ChestTier tier) {
         if (player.getGameMode() == GameMode.CREATIVE) {

@@ -3,7 +3,7 @@
 [![English](https://img.shields.io/badge/English-1f6feb?style=for-the-badge)](README.md)
 [![Mudar para português](https://img.shields.io/badge/Portugu%C3%AAs-30363d?style=for-the-badge)](README.pt-BR.md)
 
-A Paper 1.21.4 plugin that lets players carry a chest, barrel or shulker box, with everything inside, on their back. It also adds larger versions of them, of the ender chest, of bundles and of the chests on boats, donkeys, mules and llamas.
+A Paper 1.21.4 plugin that lets players carry a chest, barrel or shulker box, with everything inside, on their back. It also adds larger versions of them, of the ender chest, of bundles and of the chests on boats, donkeys, mules and llamas. Horses and camels can carry chests too.
 
 It is my version of the [Chestpack Backpacks](https://modrinth.com/datapack/chestpack-backpacks) data pack 1.5 by **RedSyven**, rewritten as a plugin so it can respect other plugins. It is unofficial: report its problems here, not to the original author.
 
@@ -34,15 +34,18 @@ It is my version of the [Chestpack Backpacks](https://modrinth.com/datapack/ches
 
 **Ender chests** share the same items everywhere, separately for each player. The size only decides how many slots you can reach: open an iron one and you see the first 36 of your 54. The others stay saved. The larger ones always drop themselves when broken. In the backpack an ender chest holds nothing, so losing it loses no items.
 
-## Larger chests on boats, donkeys, mules and llamas
+## Chests on boats and animals
 
 They come in the same three sizes, with 36, 45 and 54 slots.
 
 - **Chest boats and rafts, in every wood:** craft a boat with a larger chest, surround a chest boat with 8 of the material, or sneak and use the material on the boat. Hoppers reach every slot.
 - **Donkeys, mules and llamas:** use a larger chest on a tamed one, or sneak and use 8 of the material on one that already has a chest.
   - Press the inventory key while riding, or sneak and use the animal, to open the whole chest.
-  - With the chest open, click outside its window to see the normal screen, with the saddle or carpet and the first slots.
+  - With the chest open, click outside its window to see the normal screen, which has only the saddle or carpet.
   - The chest on the animal keeps its normal look.
+- **Horses and camels:** use a normal or a larger chest on a tamed adult with nobody on it. A normal chest gives 15 slots, like on a donkey, in the same screen as the saddle. The larger ones, the upgrades and the keys work as above.
+  - The chests hang on both sides and show their size. On a camel they leave both seats free.
+  - Like on a donkey, a chest only comes off when the animal dies. It drops the chest and everything inside.
 
 ## Larger bundles
 
@@ -80,7 +83,7 @@ Outside protected land, anyone can take a container placed by another player.
 ## Installation
 
 1. Back up your world.
-2. Put [`chestpack-fenix-1.4.1.jar`](dist/chestpack-fenix-1.4.1.jar) in the server's `plugins` folder.
+2. Put [`chestpack-fenix-1.5.0.jar`](dist/chestpack-fenix-1.5.0.jar) in the server's `plugins` folder.
 3. Restart the server.
 
 Don't use it together with the original data pack. vane and Lootin are optional.
@@ -91,7 +94,7 @@ Don't use it together with the original data pack. vane and Lootin are optional.
 
 Players are offered the original resource pack when they join, from the author's Modrinth page. Whoever refuses can still play, but sees the backpack without its texture. The link and the `required` option are in `plugins/ChestpackFenix/config.yml`.
 
-The larger blocks have a second pack, [`chestpack-fenix-textures-1.2.0.zip`](dist/chestpack-fenix-textures-1.2.0.zip), also offered on join. Whoever refuses it sees the normal ones. The option is `larger-chests-resource-pack`.
+The larger blocks have a second pack, [`chestpack-fenix-textures-1.3.0.zip`](dist/chestpack-fenix-textures-1.3.0.zip), also offered on join. Whoever refuses it sees the normal ones, and no chest on horses and camels. The option is `larger-chests-resource-pack`.
 
 To offer other packs too, such as the ones data packs need, add them under `extra-resource-packs` in the same file.
 
@@ -114,10 +117,11 @@ Tested on a separate Paper 1.21.4 server with vane 1.17.3, Lootin 14.0.2 and a s
 - **Larger ender chests:** sharing between sizes, hidden slots, death and a server restart.
 - **Boats:** all 30 crafted boats, placing, rowing, opening, upgrading, breaking, explosions, hoppers, dispensers, another dimension and a server restart.
 - **Donkeys, mules, llamas and trader llamas:** equipping, opening, upgrading and death. A server restart was tested with a donkey.
+- **Horses and camels:** equipping, both screens, upgrading, riding, death, going away and coming back, and a server restart. Where the chests appear was calculated from the code of the game client.
 - **Bundles:** every click, mixed items, dyeing, the shulker box rule, throwing the items out and a server restart.
 - **Items made with version 1.2.2** still work in recipes and keep their contents.
 
-Not tested yet: two players at the same ender chest, boat or animal, crafter blocks, the pause after eating, and the look of the boats and bundles in a real game client.
+Not tested yet: two players at the same ender chest, boat or animal, crafter blocks, the pause after eating, and the look of the bundles and of the chests on horses and camels in a real game client.
 
 ## License
 

@@ -29,13 +29,13 @@ abstract class SplitStorage implements Container {
     private final List<HumanEntity> viewers = new ArrayList<>();
     private int maxStackSize = MAX_STACK;
 
-    SplitStorage(Container vanilla, int vanillaStart, int vanillaSlots, ChestTier tier,
+    SplitStorage(Container vanilla, int vanillaStart, int vanillaSlots, int size,
                  CraftPersistentDataContainer data, HolderLookup.Provider registries) {
         this.vanilla = vanilla;
         this.vanillaStart = vanillaStart;
         this.vanillaSlots = vanillaSlots;
         this.registries = registries;
-        size = tier.slots();
+        this.size = size;
         ExtraItems.load(data, extra, registries);
     }
 

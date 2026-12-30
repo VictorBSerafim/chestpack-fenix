@@ -16,7 +16,7 @@ final class EnderStorage extends SplitStorage {
     private final PlayerEnderChestContainer shared;
 
     EnderStorage(ServerPlayer player, ChestTier tier) {
-        super(player.getEnderChestInventory(), 0, ExtraItems.VANILLA_SLOTS, tier, dataOf(player), player.registryAccess());
+        super(player.getEnderChestInventory(), 0, ExtraItems.VANILLA_SLOTS, tier.slots(), dataOf(player), player.registryAccess());
         this.player = player;
         shared = player.getEnderChestInventory();
     }

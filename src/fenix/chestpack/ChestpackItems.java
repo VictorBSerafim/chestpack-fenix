@@ -27,6 +27,7 @@ import org.bukkit.block.TileState;
 import org.bukkit.craftbukkit.CraftRegistry;
 import org.bukkit.craftbukkit.inventory.CraftItemStack;
 import org.bukkit.craftbukkit.persistence.CraftPersistentDataContainer;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.inventory.CraftingInventory;
@@ -211,6 +212,11 @@ final class ChestpackItems {
         ItemStack item = new ItemStack(Material.CHEST);
         item.editMeta(meta -> setCustomModel(meta, tier.id));
         return item;
+    }
+
+    /** Hangs on both sides of a horse or camel. The tier is null for a normal chest. */
+    ItemStack createAnimalChest(EntityType animal, ChestTier tier) {
+        return createModel(animal.getKey().getKey() + "_" + (tier == null ? "normal" : tier.id));
     }
 
     private static ItemStack createModel(String id) {

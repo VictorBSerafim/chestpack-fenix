@@ -23,6 +23,7 @@ public final class ChestpackPlugin extends JavaPlugin {
     private Burden burden;
     private NamespacedKey recipeKey;
     private TierChests tierChests;
+    private AnimalChestModels animalModels;
     private final List<TexturePack> texturePacks = new ArrayList<>();
 
 /** Worlds load between this and {@link #onEnable}, and their boats must already be ours. */
@@ -75,7 +76,12 @@ public void onEnable() {
         Bukkit.getPluginManager().registerEvents(new ContentGuard(items), this);
         Bukkit.getPluginManager().registerEvents(new CarryLimit(items), this);
         Bukkit.getPluginManager().registerEvents(new BundleListener(this, items), this);
-        Bukkit.getPluginManager().registerEvents(new VehicleListener(this, items), this);
+        Bukkit.getPluginManager().registerEvents(new VehicleListener(), this);
+        AnimalChest animalChests = new AnimalChest(items);
+        animalModels = new AnimalChestModels(animalChests, items);
+        Bukkit.getPluginManager().registerEvents(animalModels, this);
+        Bukkit.getPluginManager().registerEvents(new AnimalListener(this, items, animalChests, animalModels), this);
+        animalModels.showAll();
         Bukkit.getScheduler().runTaskTimer(this, burden::update, BURDEN_CHECK_TICKS, BURDEN_CHECK_TICKS);
 
         tierChests = new TierChests(items);
@@ -93,6 +99,7 @@ public void onEnable() {
             return;
         }
         tierChests.detachAll();
+        animalModels.removeAll();
         try {
             tierBoats.uninstall();
         } catch (ReflectiveOperationException e) {

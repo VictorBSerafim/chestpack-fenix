@@ -3,7 +3,7 @@
 [![Switch to English](https://img.shields.io/badge/English-30363d?style=for-the-badge)](README.md)
 [![Português](https://img.shields.io/badge/Portugu%C3%AAs-1f6feb?style=for-the-badge)](README.pt-BR.md)
 
-Um plugin para Paper 1.21.4 que permite carregar nas costas um baú, barril ou caixa de shulker com tudo o que tem dentro. Ele também traz versões maiores deles, do baú do fim, das trouxas e dos baús de botes, burros, mulas e lhamas.
+Um plugin para Paper 1.21.4 que permite carregar nas costas um baú, barril ou caixa de shulker com tudo o que tem dentro. Ele também traz versões maiores deles, do baú do fim, das trouxas e dos baús de botes, burros, mulas e lhamas. Cavalos e camelos também podem levar baú.
 
 É a minha versão do data pack [Chestpack Backpacks](https://modrinth.com/datapack/chestpack-backpacks) 1.5, de **RedSyven**, reescrita como plugin para poder respeitar outros plugins. Não é oficial: relate problemas dela aqui, e não ao autor original.
 
@@ -34,15 +34,18 @@ Um plugin para Paper 1.21.4 que permite carregar nas costas um baú, barril ou c
 
 **Baús do fim** mostram os mesmos itens em qualquer lugar, separados por jogador. O tamanho só define quantos espaços você alcança: ao abrir um de ferro, você vê os 36 primeiros dos seus 54. Os outros continuam guardados. Os maiores sempre soltam a si mesmos quando quebrados. Na mochila, o baú do fim não leva nada dentro, então perdê-lo não perde itens.
 
-## Baús maiores em botes, burros, mulas e lhamas
+## Baús em botes e animais
 
 São os mesmos três tamanhos, com 36, 45 e 54 espaços.
 
 - **Botes e jangadas com baú, em todas as madeiras:** junte um bote com um baú maior, cerque um bote com baú com 8 do material, ou agache e use o material no bote. Os funis alcançam todos os espaços.
 - **Burros, mulas e lhamas:** use um baú maior em um animal domado, ou agache e use 8 do material em um que já tenha baú.
   - Montado, aperte a tecla do inventário, ou agache e use o animal, para abrir o baú inteiro.
-  - Com o baú aberto, clique fora da janela para ver a tela normal, com a sela ou o tapete e os primeiros espaços.
+  - Com o baú aberto, clique fora da janela para ver a tela normal, só com a sela ou o tapete.
   - O baú no animal continua com a aparência normal.
+- **Cavalos e camelos:** use um baú comum ou maior em um adulto domado, sem ninguém montado. O comum dá 15 espaços, como no burro, na mesma tela da sela. Os maiores, as melhorias e as teclas funcionam como acima.
+  - Os baús ficam dos dois lados e mostram o tamanho. No camelo, os dois assentos continuam livres.
+  - Como no burro, o baú só sai quando o animal morre. Ele solta o baú e tudo o que está dentro.
 
 ## Trouxas maiores
 
@@ -80,7 +83,7 @@ Fora de terreno protegido, qualquer um pode levar um baú colocado por outro jog
 ## Instalação
 
 1. Faça um backup do mundo.
-2. Coloque o [`chestpack-fenix-1.4.1.jar`](dist/chestpack-fenix-1.4.1.jar) na pasta `plugins` do servidor.
+2. Coloque o [`chestpack-fenix-1.5.0.jar`](dist/chestpack-fenix-1.5.0.jar) na pasta `plugins` do servidor.
 3. Reinicie o servidor.
 
 Não use junto com o data pack original. O vane e o Lootin são opcionais.
@@ -91,7 +94,7 @@ Não use junto com o data pack original. O vane e o Lootin são opcionais.
 
 Ao entrar, cada jogador recebe a oferta do pacote de texturas original, vindo da página do autor no Modrinth. Quem recusar ainda joga, mas vê a mochila sem textura. O link e a opção `required` ficam em `plugins/ChestpackFenix/config.yml`.
 
-Os blocos maiores têm um segundo pacote, o [`chestpack-fenix-textures-1.2.0.zip`](dist/chestpack-fenix-textures-1.2.0.zip), também oferecido ao entrar. Quem recusar vê os normais. A opção é `larger-chests-resource-pack`.
+Os blocos maiores têm um segundo pacote, o [`chestpack-fenix-textures-1.3.0.zip`](dist/chestpack-fenix-textures-1.3.0.zip), também oferecido ao entrar. Quem recusar vê os normais, e nenhum baú em cavalos e camelos. A opção é `larger-chests-resource-pack`.
 
 Para oferecer também outros pacotes, como os que os data packs precisam, adicione-os em `extra-resource-packs`, no mesmo arquivo.
 
@@ -114,10 +117,11 @@ Testado em um servidor Paper 1.21.4 separado, com vane 1.17.3, Lootin 14.0.2 e u
 - **Baús do fim maiores:** itens iguais entre os tamanhos, espaços escondidos, morte e reinício do servidor.
 - **Botes:** os 30 botes fabricados, colocação, remo, abertura, melhoria, quebra, explosão, funis, ejetor, outra dimensão e reinício do servidor.
 - **Burros, mulas, lhamas e lhamas de mercador:** colocação do baú, abertura, melhoria e morte. O reinício do servidor foi testado com um burro.
+- **Cavalos e camelos:** colocação, as duas telas, melhoria, montaria, morte, sair de perto e voltar, e reinício do servidor. O lugar onde os baús aparecem foi calculado pelo código do cliente do jogo.
 - **Trouxas:** todos os cliques, itens misturados, tingimento, a regra das caixas de shulker, jogar os itens no chão e reinício do servidor.
 - **Itens feitos na versão 1.2.2** continuam servindo nas receitas e mantêm o conteúdo.
 
-Ainda não testado: dois jogadores no mesmo baú do fim, bote ou animal, fabricador, pausa depois de comer e a aparência dos botes e das trouxas em um jogo de verdade.
+Ainda não testado: dois jogadores no mesmo baú do fim, bote ou animal, fabricador, pausa depois de comer e a aparência das trouxas e dos baús em cavalos e camelos em um jogo de verdade.
 
 ## Licença
 
